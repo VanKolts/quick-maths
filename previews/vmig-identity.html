@@ -1,0 +1,299 @@
+<title>Vmig identity</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Figtree:ital,wght@0,400;0,500;0,700;0,800;1,400&family=Noto+Sans+Math&display=swap">
+<style>
+/* Layout: one exam answer sheet on a desk. Section names sit in the left margin where a question number goes;
+   the sheet is squared paper; red pen marks the few things that matter. Same system as the drill page:
+   Figtree only, five sizes (12.8 · 16 · 20 · 25 · 31–49), weights 400 · 500 · 700 · 800 for the wordmark. */
+:root{
+  --desk:#E4DED0; --sheet:#FCFAF4; --sunk:#F4EFE3;
+  --ink:#1C1B18; --graphite:#5F5A51; --line:#D3CAB7;
+  --pen:#B02218; --flash:#D9A23A;
+  --grid:rgba(70,58,36,.085);
+  /* fixed depictions of the two icons, the same in both themes */
+  --tile-day:#FCFAF4; --tile-day-ink:#1C1B18; --tile-day-pen:#B02218;
+  --tile-night:#171613; --tile-night-ink:#ECE7DC; --tile-night-pen:#EE8B7E;
+  --f-text:"Figtree",system-ui,-apple-system,"Segoe UI",sans-serif;
+  --f-math:"Noto Sans Math","STIX Two Math","Cambria Math",math;
+  --s:.8rem; --m:1rem; --l:1.25rem; --xl:1.5625rem; --d:clamp(1.953rem,7vw,3.052rem);
+}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){
+  --desk:#171613; --sheet:#22201C; --sunk:#1B1A17; --ink:#ECE7DC; --graphite:#A39B8C; --line:#3A362F;
+  --pen:#EE8B7E; --flash:#E2B457; --grid:rgba(236,231,220,.06); color-scheme:dark}}
+:root[data-theme="dark"]{
+  --desk:#171613; --sheet:#22201C; --sunk:#1B1A17; --ink:#ECE7DC; --graphite:#A39B8C; --line:#3A362F;
+  --pen:#EE8B7E; --flash:#E2B457; --grid:rgba(236,231,220,.06); color-scheme:dark}
+
+*{box-sizing:border-box}
+body{background:var(--desk);color:var(--ink);font-family:var(--f-text);font-size:var(--m);line-height:1.55;
+  -webkit-font-smoothing:antialiased;padding-left:max(16px,env(safe-area-inset-left,0px));
+  padding-right:max(16px,env(safe-area-inset-right,0px));padding-block:32px 64px}
+.sheet{max-width:980px;margin:0 auto;background-color:var(--sheet);
+  background-image:linear-gradient(var(--grid) 1px,transparent 1px),linear-gradient(90deg,var(--grid) 1px,transparent 1px);
+  background-size:24px 24px;background-position:-1px -1px}
+section{display:grid;grid-template-columns:120px minmax(0,1fr);gap:24px;padding:48px 48px 48px 0;border-top:1px solid var(--line)}
+section:first-child{border-top:0}
+.margin{padding-left:24px;font-weight:700;font-size:var(--l);line-height:1.2}
+.margin small{display:block;font-weight:500;font-size:var(--s);letter-spacing:.1em;text-transform:uppercase;color:var(--graphite);margin-top:4px}
+.body{min-width:0;display:flex;flex-direction:column;gap:24px}
+h1,h2,h3{margin:0;text-wrap:balance}
+h2{font-size:var(--xl);font-weight:700;letter-spacing:-.01em}
+h3{font-size:var(--s);font-weight:500;letter-spacing:.1em;text-transform:uppercase;color:var(--graphite)}
+p{margin:0;max-width:62ch}
+.ru{font-style:italic}
+.pen{color:var(--pen)}
+.mute{color:var(--graphite)}
+.hex{font-variant-numeric:tabular-nums;color:var(--graphite)}
+.sr{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
+
+/* the wordmark: a red-pen tick for the v, Figtree 800 for m ı g, and the i's own dot, which blinks */
+.wm{display:inline-flex;align-items:baseline;font-weight:800;letter-spacing:-.03em;line-height:1;color:var(--ink)}
+.wm .v{width:.6em;height:.72em;overflow:visible;color:var(--pen);margin-right:-.01em;align-self:baseline;transform:translateY(.01em)}
+.wm .v{fill:none;stroke:currentColor;stroke-width:15.6;stroke-linecap:round;stroke-linejoin:round}   /* inherited by the <use>d path */
+.wm .i{position:relative}
+.wm .dot{position:absolute;left:.053em;bottom:.737em;   /* .585 em above the baseline: the span's box ends .152 em below it */
+width:.165em;height:.165em;border-radius:50%;background:currentColor;transform-origin:50% 60%}
+.blink .dot{animation:blink 2.6s .6s 1 both}
+@keyframes blink{0%,6%,100%{transform:scaleY(1)}3%{transform:scaleY(.18)}}
+.wm.big:hover .dot{animation:blink .9s 1}
+@media (prefers-reduced-motion:reduce){.blink .dot,.wm.big:hover .dot{animation:none}}
+.wm .v.draw path{stroke-dasharray:100;stroke-dashoffset:100;animation:draw .45s ease-out forwards}
+@keyframes draw{to{stroke-dashoffset:0}}
+@media (prefers-reduced-motion:reduce){.wm .v.draw path{animation:none;stroke-dashoffset:0}}
+
+.hero{gap:16px;padding-top:16px}
+.wm.big{font-size:clamp(5rem,17vw,10.5rem)}
+.tagline{font-size:var(--l);color:var(--graphite);max-width:46ch}
+.story{display:grid;grid-template-columns:repeat(auto-fit,minmax(230px,1fr));gap:24px}
+.story div{display:flex;flex-direction:column;gap:6px}
+
+.construct{display:grid;grid-template-columns:minmax(0,300px) minmax(0,1fr);gap:32px;align-items:center}
+.construct svg{width:100%;height:auto;max-width:300px}
+.rules{display:flex;flex-direction:column;gap:10px;margin:0;padding:0;list-style:none}
+.rules li{display:grid;grid-template-columns:110px minmax(0,1fr);gap:12px}
+.rules b{font-weight:700}
+.sizes{display:flex;flex-wrap:wrap;align-items:baseline;gap:32px}
+.sizes figure{margin:0;display:flex;flex-direction:column;align-items:flex-start;gap:8px}
+.sizes figcaption{font-size:var(--s);color:var(--graphite)}
+
+.swatches{display:grid;grid-template-columns:repeat(auto-fit,minmax(170px,1fr));gap:16px}
+.sw{display:flex;flex-direction:column;gap:8px}
+.chip{height:96px;border:1px solid var(--line)}
+.sw b{font-size:var(--l);font-weight:700}
+.sw p{color:var(--graphite)}
+.ratio{display:flex;height:28px;border:1px solid var(--line)}
+.ratio i{display:block}
+
+.shapes{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:24px}
+.shape{display:flex;flex-direction:column;gap:8px}
+.well{height:120px;display:flex;align-items:center;justify-content:center;border:1px dashed var(--line);background:var(--sheet)}
+.well svg{width:84px;height:84px;color:var(--ink)}
+.shape b{font-weight:700}
+.shape p{color:var(--graphite)}
+
+.typerow{display:grid;grid-template-columns:120px minmax(0,1fr);gap:16px;align-items:baseline;padding-block:10px;border-top:1px solid var(--line)}
+.typerow:first-child{border-top:0}
+.typerow > span:first-child{font-size:var(--s);color:var(--graphite)}
+.t-math{font-family:var(--f-math)}
+.t-math .n{font-family:var(--f-text)}
+
+.icons{display:flex;flex-wrap:wrap;gap:28px;align-items:flex-end}
+.icons figure{margin:0;display:flex;flex-direction:column;align-items:center;gap:8px}
+.icons figcaption{font-size:var(--s);color:var(--graphite);text-align:center}
+.tile{width:120px;height:120px;border-radius:27px;display:flex;align-items:center;justify-content:center}
+.tile svg{width:70%;height:70%;overflow:visible}
+.tile.day{background:var(--tile-day);color:var(--tile-day-pen);box-shadow:inset 0 0 0 1px var(--line)}
+.tile.night{background:var(--tile-night);color:var(--tile-night-pen)}
+.tile .ink{fill:var(--tile-day-ink)}
+.tile.night .ink{fill:var(--tile-night-ink)}
+.tab{display:flex;align-items:center;gap:8px;background:var(--sunk);border:1px solid var(--line);border-bottom:0;border-radius:8px 8px 0 0;padding:6px 12px;font-size:var(--s)}
+.tab svg{width:16px;height:16px;color:var(--pen);overflow:visible}
+.mark path{fill:none;stroke:currentColor;stroke-linecap:round;stroke-linejoin:round}
+
+.mock{border:1px solid var(--ink);background:var(--sheet);display:flex;flex-direction:column}
+.mhead{display:flex;justify-content:space-between;align-items:center;gap:16px;padding:20px 24px 16px;border-bottom:2px solid var(--ink);flex-wrap:wrap}
+.mhead .wm{font-size:2.4rem}
+.streak{display:flex;flex-direction:column;align-items:flex-end;gap:6px;font-size:var(--s);color:var(--graphite)}
+.days{display:grid;grid-template-columns:repeat(14,8px);gap:4px}
+.days i{width:8px;height:8px;border:1px solid var(--line)}
+.days i.on{background:var(--ink);border-color:var(--ink)}
+.days i.today{background:var(--flash);border-color:var(--flash)}
+.mbar{display:flex;gap:16px;align-items:center;height:48px;padding:0 24px;border-bottom:1px solid var(--ink);font-size:var(--l);color:var(--graphite);font-weight:500}
+.mbar span:last-child{font-size:var(--s);color:var(--pen);font-weight:400}
+.mstage{position:relative;padding:32px 24px 32px 72px;display:flex;flex-direction:column;gap:16px;
+  background-image:linear-gradient(var(--grid) 1px,transparent 1px),linear-gradient(90deg,var(--grid) 1px,transparent 1px);background-size:24px 24px}
+.qn{position:absolute;left:24px;top:34px;font-weight:700;font-size:var(--xl);line-height:1}
+.mk{position:absolute;right:24px;top:36px;color:var(--graphite)}
+.mq{font-size:var(--d);line-height:1.1}
+.ansl{font-size:var(--s);letter-spacing:.12em;text-transform:uppercase;color:var(--graphite)}
+.ans{width:9ch;border:1.5px solid var(--ink);padding:8px;font-size:var(--xl);text-align:center;font-variant-numeric:tabular-nums;background:var(--sheet)}
+.verdict{color:var(--pen);font-style:italic;display:flex;align-items:flex-start;gap:8px;flex-wrap:wrap}
+.verdict svg{width:1.35em;height:1.15em;flex:none;margin-top:.15em}
+.verdict .chk{color:var(--graphite)}
+
+.voice{display:grid;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));gap:24px}
+.voice ul{margin:0;padding:0;list-style:none;display:flex;flex-direction:column;gap:10px}
+.voice li{padding-left:20px;position:relative}
+.voice .yes li::before{content:"✓";position:absolute;left:0;color:var(--pen)}
+.voice .no li::before{content:"✗";position:absolute;left:0;color:var(--graphite)}
+.voice .no li{color:var(--graphite)}
+.note{color:var(--graphite);border-top:1px solid var(--line);padding-top:16px}
+
+:focus-visible{outline:2px solid var(--pen);outline-offset:2px}
+@media (max-width:720px){
+  section{grid-template-columns:minmax(0,1fr);gap:16px;padding:32px 20px}
+  .margin{padding-left:0}
+  .construct{grid-template-columns:minmax(0,1fr)}
+  .rules li,.typerow{grid-template-columns:minmax(0,1fr);gap:2px}
+  .mstage{padding:28px 16px 28px 52px}.qn{left:16px}.mk{right:16px}
+}
+</style>
+
+<svg width="0" height="0" style="position:absolute" aria-hidden="true">
+  <!-- the v: a red-pen tick drawn as a letter. Short arm from 0.32 em, vertex on the baseline, long arm up to 0.66 em -->
+  <symbol id="v" viewBox="0 0 60 72"><path pathLength="100" d="M6 40 C11 45 16 52 22 64 C30 44 42 22 56 7"/></symbol>
+</svg>
+
+<main class="sheet">
+
+  <section aria-labelledby="h-name">
+    <div class="margin">vmig<small>Identity</small></div>
+    <div class="body hero">
+      <h1 id="h-name"><span class="wm big blink" aria-hidden="true"><svg class="v draw" viewBox="0 0 60 72"><path pathLength="100" d="M6 40 C11 45 16 52 22 64 C30 44 42 22 56 7"/></svg>m<span class="i">ı<span class="dot"></span></span>g</span><span class="sr">vmig</span></h1>
+      <p class="tagline">Five minutes of no-calculator maths, every day. Each answer marked in an instant.</p>
+      <div class="story">
+        <div><h3>The word</h3><p><span class="ru">вмиг</span> is Russian for "in an instant". It comes from <span class="ru">миг</span>, the moment of a blink.</p></div>
+        <div><h3>The v</h3><p>is a <span class="pen">red-pen tick</span>: the first thing in the name is the right answer.</p></div>
+        <div><h3>The dot</h3><p>on the <i>i</i> blinks once when the page opens. That is the instant.</p></div>
+        <div><h3>Say it</h3><p>As one syllable, rhyming with <i>big</i>. In Russian it's closer to "vmeek".</p></div>
+      </div>
+    </div>
+  </section>
+
+  <section aria-labelledby="h-mark">
+    <div class="margin">Mark<small>The tick-v</small></div>
+    <div class="body">
+      <h2 id="h-mark">A tick that is also a letter</h2>
+      <div class="construct">
+        <svg viewBox="-8 -10 80 96" role="img" aria-label="The tick-v drawn large over its guide lines">
+          <g stroke="var(--line)" stroke-width=".5" fill="none">
+            <path d="M-8 72H72"/><path d="M-8 22H72" stroke-dasharray="2 2"/><path d="M-8 6H72" stroke-dasharray="2 2"/>
+          </g>
+          <g fill="var(--graphite)" font-family="Figtree, sans-serif" font-size="4.2"><text x="62" y="70">baseline</text><text x="57" y="20">x-height</text><text x="57" y="4">tip</text></g>
+          <path class="mark" d="M6 40 C11 45 16 52 22 64 C30 44 42 22 56 7" fill="none" stroke="var(--pen)" stroke-width="15.6" stroke-linecap="round" stroke-linejoin="round"/>
+        </svg>
+        <ul class="rules">
+          <li><b>Two arms</b><span>The short arm starts a third of the way up; the long arm rises past the x-height, the way a quick tick overshoots.</span></li>
+          <li><b>On the line</b><span>The point sits on the baseline, so the tick reads as a letter next to <i>mıg</i>.</span></li>
+          <li><b>One pen</b><span>The same stroke width as the letters, round ends, never filled or outlined.</span></li>
+          <li><b>Always red</b><span>The v is the red pen; <i>mıg</i> and the dot are always ink.</span></li>
+          <li><b>Lowercase</b><span>Always <i>vmig</i>, never Vmig or VMIG in the logo. In a sentence, Vmig is fine.</span></li>
+        </ul>
+      </div>
+      <div class="sizes" aria-label="The wordmark at different sizes">
+        <figure><span class="wm" style="font-size:4rem" aria-hidden="true"><svg class="v" viewBox="0 0 60 72"><use href="#v"/></svg>m<span class="i">ı<span class="dot"></span></span>g</span><figcaption>64 px</figcaption></figure>
+        <figure><span class="wm" style="font-size:2rem" aria-hidden="true"><svg class="v" viewBox="0 0 60 72"><use href="#v"/></svg>m<span class="i">ı<span class="dot"></span></span>g</span><figcaption>32 px</figcaption></figure>
+        <figure><span class="wm" style="font-size:1.25rem" aria-hidden="true"><svg class="v" viewBox="0 0 60 72"><use href="#v"/></svg>m<span class="i">ı<span class="dot"></span></span>g</span><figcaption>20 px</figcaption></figure>
+      </div>
+    </div>
+  </section>
+
+  <section aria-labelledby="h-colour">
+    <div class="margin">Colour<small>Two inks and paper</small></div>
+    <div class="body">
+      <h2 id="h-colour">Paper, ink, and a red pen</h2>
+      <p>The same colours the drill already uses. Every text colour reads at 4.5 : 1 or better on the sheet.</p>
+      <div class="swatches">
+        <div class="sw"><div class="chip" style="background:var(--sheet)"></div><b>Sheet</b><p>The paper. <span class="hex">#FCFAF4 · night #22201C</span></p></div>
+        <div class="sw"><div class="chip" style="background:var(--desk)"></div><b>Desk</b><p>Around the sheet. <span class="hex">#E4DED0 · night #171613</span></p></div>
+        <div class="sw"><div class="chip" style="background:var(--ink)"></div><b>Ink</b><p>Questions, answers, <i>mıg</i>. <span class="hex">#1C1B18 · night #ECE7DC</span></p></div>
+        <div class="sw"><div class="chip" style="background:var(--pen)"></div><b>Pen</b><p>The v, ticks, crosses, marks. <span class="hex">#B02218 · night #EE8B7E</span></p></div>
+        <div class="sw"><div class="chip" style="background:var(--graphite)"></div><b>Graphite</b><p>Labels, hints, quiet text. <span class="hex">#5F5A51 · night #A39B8C</span></p></div>
+        <div class="sw"><div class="chip" style="background:var(--flash)"></div><b>Flash</b><p>One place only: today's square. <span class="hex">#D9A23A · night #E2B457</span></p></div>
+      </div>
+      <h3>How much of each</h3>
+      <div class="ratio" role="img" aria-label="Sheet about 80 percent, ink 15, pen 4, flash 1">
+        <i style="flex:80;background:var(--sheet)"></i><i style="flex:15;background:var(--ink)"></i><i style="flex:4;background:var(--pen)"></i><i style="flex:1;background:var(--flash)"></i>
+      </div>
+      <p class="note">Red is a pen, not a theme colour: it marks, and never fills a button or a background.</p>
+    </div>
+  </section>
+
+  <section aria-labelledby="h-shapes">
+    <div class="margin">Shapes<small>From the sheet</small></div>
+    <div class="body">
+      <h2 id="h-shapes">Five shapes, all drawn with one pen</h2>
+      <div class="shapes">
+        <div class="shape"><div class="well"><svg viewBox="-8 -10 76 92" aria-hidden="true"><path class="mark" d="M6 40 C11 45 16 52 22 64 C30 44 42 22 56 7" stroke="var(--pen)" stroke-width="13" fill="none" stroke-linecap="round"/></svg></div><b>The tick-v</b><p>The mark: right answers, the logo, the icon.</p></div>
+        <div class="shape"><div class="well"><svg viewBox="0 0 84 64" aria-hidden="true"><circle cx="24" cy="32" r="9" fill="currentColor"/><path d="M50 32H70" stroke="currentColor" stroke-width="7" stroke-linecap="round"/></svg></div><b>The blink</b><p>A dot, then a dash: open, shut. The only animation besides the tick.</p></div>
+        <div class="shape"><div class="well"><svg viewBox="0 0 64 64" aria-hidden="true"><g stroke="var(--line)" stroke-width="1"><path d="M8 8H56M8 24H56M8 40H56M8 56H56M8 8V56M24 8V56M40 8V56M56 8V56"/></g><rect x="24" y="24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2.5"/></svg></div><b>The 24 px square</b><p>The grid everything sits on. Spacing in steps of 8.</p></div>
+        <div class="shape"><div class="well"><svg viewBox="0 0 64 64" aria-hidden="true"><g stroke="currentColor" stroke-width="2.5" stroke-linecap="round"><path d="M10 54H54"/><path d="M14 54V46M24 54V48M34 54V46M44 54V48M54 54V46"/></g><path d="M34 40V18" stroke="var(--pen)" stroke-width="4" stroke-linecap="round"/></svg></div><b>One step</b><p>A single mark on a ruled scale: one question, one instant.</p></div>
+        <div class="shape"><div class="well"><svg viewBox="0 0 64 64" aria-hidden="true"><path d="M12 32H52" stroke="currentColor" stroke-width="10" stroke-linecap="round"/></svg></div><b>The pen end</b><p>Every stroke ends round. No sharp corners on marks.</p></div>
+      </div>
+    </div>
+  </section>
+
+  <section aria-labelledby="h-type">
+    <div class="margin">Type<small>Figtree</small></div>
+    <div class="body">
+      <h2 id="h-type">One family, five sizes</h2>
+      <div>
+        <div class="typerow"><span>Wordmark · 800</span><span class="wm" style="font-size:var(--d)" aria-hidden="true"><svg class="v" viewBox="0 0 60 72"><use href="#v"/></svg>m<span class="i">ı<span class="dot"></span></span>g</span></div>
+        <div class="typerow"><span>Display · 31–49</span><span class="t-math" style="font-size:var(--d);line-height:1.1"><span class="n">62</span> × <span class="n">7</span></span></div>
+        <div class="typerow"><span>Large · 25 · 700</span><span style="font-size:var(--xl);font-weight:700">Mental arithmetic</span></div>
+        <div class="typerow"><span>Medium · 20 · 500</span><span style="font-size:var(--l);font-weight:500">4:57</span></div>
+        <div class="typerow"><span>Text · 16 · 400</span><span>Not quite. It comes back in a few questions.</span></div>
+        <div class="typerow"><span>Small · 12.8 · 500</span><span style="font-size:var(--s);font-weight:500;letter-spacing:.12em;text-transform:uppercase">Answer</span></div>
+      </div>
+      <p class="note">These are the five sizes the drill uses now, and no others. Numbers are Figtree; the maths face draws only operators and brackets.</p>
+    </div>
+  </section>
+
+  <section aria-labelledby="h-icons">
+    <div class="margin">Icons<small>Home screen and tab</small></div>
+    <div class="body">
+      <h2 id="h-icons">The v on its own</h2>
+      <div class="icons">
+        <figure><div class="tile day"><svg viewBox="-8 -10 76 92" class="mark" aria-hidden="true"><path d="M6 40 C11 45 16 52 22 64 C30 44 42 22 56 7" stroke-width="13"/></svg></div><figcaption>Home screen</figcaption></figure>
+        <figure><div class="tile night"><svg viewBox="-8 -10 76 92" class="mark" aria-hidden="true"><path d="M6 40 C11 45 16 52 22 64 C30 44 42 22 56 7" stroke-width="13"/></svg></div><figcaption>Home screen, dark</figcaption></figure>
+        <figure><div class="tile day"><svg viewBox="-8 -10 92 92" class="mark" aria-hidden="true"><path d="M6 40 C11 45 16 52 22 64 C30 44 42 22 56 7" stroke-width="13"/><circle class="ink" cx="72" cy="58" r="7"/></svg></div><figcaption>Alternative: the v<br>and the blink dot</figcaption></figure>
+        <figure><div class="tab"><svg viewBox="-8 -10 76 92" class="mark" aria-hidden="true"><path d="M6 40 C11 45 16 52 22 64 C30 44 42 22 56 7" stroke-width="15"/></svg>vmig</div><figcaption>Browser tab, 16 px</figcaption></figure>
+      </div>
+    </div>
+  </section>
+
+  <section aria-labelledby="h-use">
+    <div class="margin">In use<small>The drill</small></div>
+    <div class="body">
+      <h2 id="h-use">On the page</h2>
+      <div class="mock" role="img" aria-label="The drill page with the vmig identity: header, timer, a question and a marked wrong answer">
+        <div class="mhead">
+          <span class="wm"><svg class="v" viewBox="0 0 60 72"><use href="#v"/></svg>m<span class="i">ı<span class="dot"></span></span>g</span>
+          <div class="streak"><div class="days"><i class="on"></i><i class="on"></i><i></i><i class="on"></i><i class="on"></i><i class="on"></i><i class="on"></i><i class="on"></i><i></i><i class="on"></i><i class="on"></i><i class="on"></i><i class="on"></i><i class="today"></i></div>6 days</div>
+        </div>
+        <div class="mbar"><span>4:57</span><span>1 coming back</span></div>
+        <div class="mstage">
+          <span class="qn">7</span><span class="mk">[1]</span>
+          <div class="mq t-math"><span class="n">62</span> × <span class="n">7</span></div>
+          <div><div class="ansl">Answer</div><div class="ans">432</div></div>
+          <div class="verdict"><svg viewBox="0 0 50 50" class="mark" stroke-width="5"><path d="M9 8 C20 20 32 32 43 44"/><path d="M42 7 C30 20 19 31 8 43"/></svg><span>Not quite. It comes back in a few questions <span class="chk">· Check the last digit: work it out with just the last digits.</span></span></div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section aria-labelledby="h-voice">
+    <div class="margin">Voice<small>Like an examiner</small></div>
+    <div class="body">
+      <h2 id="h-voice">Short, plain, a little dry</h2>
+      <div class="voice">
+        <ul class="yes" aria-label="Write like this"><li>correct · 3.1 s</li><li>Not quite. It comes back in a few questions.</li><li>6 days</li><li>Surds → level 2</li></ul>
+        <ul class="no" aria-label="Not like this"><li>Lightning fast! ⚡</li><li>Blink and you'll miss it!</li><li>Amazing job, you're on fire!</li><li>Oops! Let's try that again</li></ul>
+      </div>
+      <p class="note">The name already says "instant", so the copy never has to. Two movements only: the v drawing itself and the dot blinking once. Nothing found using the exact name Vmig (web search, 29 Nov 2026); trademark registries and the vmig.com and vmig.app domains are still to check. "MiG" is also the Russian fighter jet and a kind of welding, so some people will hear those.</p>
+    </div>
+  </section>
+
+</main>
