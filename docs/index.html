@@ -141,6 +141,13 @@ body.touch .ansbox:not(.expr) .ansview{display:flex;align-items:center;justify-c
   padding:8px 16px;font-size:var(--fs-xl);border:1.5px solid var(--ink);background:var(--surface);font-variant-numeric:tabular-nums lining-nums}
 body.touch .ansbox:not(.expr) input{position:absolute;inset:0;width:100%;height:100%;opacity:0}
 .ansview .caret.tc{display:inline-block;width:2px;height:1.1em;margin:0 1px;vertical-align:-.15em}
+/* phones: the answer box is its full size before anything is typed, so it never grows while you type. The width of
+   the sheet beside the question number; tall enough for one line of digits, or (for expressions) for a root over a
+   fraction. Anything bigger scrolls inside the box. */
+body.touch.running .ansrow{align-self:stretch;justify-content:flex-start;flex-wrap:nowrap}
+body.touch.running .ansbox{flex:1;min-width:0}
+body.touch.running .ansbox .ansview{width:100%;min-width:0;max-width:none;height:60px;min-height:0;overflow-x:auto;overflow-y:hidden}
+body.touch.running .ansbox.expr .ansview{height:88px;overflow-y:auto}
 .ansview .raw{font-size:var(--fs-l);color:var(--muted)}
 @keyframes blink{50%{opacity:0}}
 @media (prefers-reduced-motion:reduce){.ansview .caret{animation:none}}
