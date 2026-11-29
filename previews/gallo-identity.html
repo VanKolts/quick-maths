@@ -1,0 +1,303 @@
+<title>Gallo identity</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Figtree:ital,wght@0,400;0,500;0,700;0,800;1,400&family=JetBrains+Mono:wght@400;500&family=Noto+Sans+Math&display=swap">
+<style>
+/* Layout: one exam answer sheet on a desk. Section names sit in the left margin where a question number goes;
+   the sheet is squared paper; red pen marks the few things that matter. Same system as the drill page. */
+:root{
+  --desk:#E4DED0; --paper:#FCFAF4; --sunk:#F4EFE3;
+  --ink:#1C1B18; --nape:#5F5A51; --line:#D3CAB7;
+  --comb:#B02218; --yolk:#D9A23A;
+  --grid:rgba(70,58,36,.085);
+  /* fixed depictions of the two icons, the same in both themes */
+  --tile-day:#FCFAF4; --tile-day-ink:#1C1B18; --tile-day-pen:#B02218;
+  --tile-night:#171613; --tile-night-ink:#ECE7DC; --tile-night-pen:#EE8B7E;
+  --f-text:"Figtree",system-ui,-apple-system,"Segoe UI",sans-serif;
+  --f-code:"JetBrains Mono",ui-monospace,"SF Mono",Menlo,monospace;
+  --f-math:"Noto Sans Math","STIX Two Math","Cambria Math",math;
+  --s-xs:.8rem; --s-m:1rem; --s-l:1.25rem; --s-xl:1.5625rem; --s-2:1.953rem; --s-3:2.441rem; --s-4:3.052rem;
+}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){
+  --desk:#171613; --paper:#22201C; --sunk:#1B1A17; --ink:#ECE7DC; --nape:#A39B8C; --line:#3A362F;
+  --comb:#EE8B7E; --yolk:#E2B457; --grid:rgba(236,231,220,.06); color-scheme:dark}}
+:root[data-theme="dark"]{
+  --desk:#171613; --paper:#22201C; --sunk:#1B1A17; --ink:#ECE7DC; --nape:#A39B8C; --line:#3A362F;
+  --comb:#EE8B7E; --yolk:#E2B457; --grid:rgba(236,231,220,.06); color-scheme:dark}
+
+*{box-sizing:border-box}
+body{background:var(--desk);color:var(--ink);font-family:var(--f-text);font-size:var(--s-m);line-height:1.55;
+  -webkit-font-smoothing:antialiased;padding-left:max(16px,env(safe-area-inset-left,0px));
+  padding-right:max(16px,env(safe-area-inset-right,0px));padding-block:32px 64px}
+.sheet{max-width:980px;margin:0 auto;background-color:var(--paper);
+  background-image:linear-gradient(var(--grid) 1px,transparent 1px),linear-gradient(90deg,var(--grid) 1px,transparent 1px);
+  background-size:24px 24px;background-position:-1px -1px}
+section{display:grid;grid-template-columns:120px minmax(0,1fr);gap:24px;padding:48px 48px 48px 0;border-top:1px solid var(--line)}
+section:first-child{border-top:0}
+.margin{padding-left:24px;font-weight:800;font-size:var(--s-l);line-height:1.2;color:var(--ink)}
+.margin small{display:block;font-weight:500;font-size:var(--s-xs);letter-spacing:.1em;text-transform:uppercase;color:var(--nape);margin-top:4px}
+.body{min-width:0;display:flex;flex-direction:column;gap:24px}
+h1,h2,h3{margin:0;text-wrap:balance}
+h2{font-size:var(--s-xl);font-weight:700;letter-spacing:-.01em}
+h3{font-size:var(--s-xs);font-weight:500;letter-spacing:.1em;text-transform:uppercase;color:var(--nape)}
+p{margin:0;max-width:62ch}
+.lede{font-size:var(--s-l);line-height:1.45;color:var(--nape);max-width:46ch}
+.code{font-family:var(--f-code);font-size:.82rem}
+.ru{font-style:italic}
+.pen{color:var(--comb)}
+
+/* the mark */
+.bird{fill:none;stroke:currentColor;stroke-linecap:round;stroke-linejoin:round}
+.hero{display:grid;grid-template-columns:minmax(0,1fr);gap:16px;padding-top:40px}
+.lockup{display:flex;align-items:flex-end;gap:.06em;font-weight:800;font-size:clamp(4.5rem,15vw,9.5rem);line-height:.8;
+  letter-spacing:-.035em;color:var(--ink)}
+.lockup .word{position:relative}
+.lockup .flier{position:absolute;left:1.22em;top:-.6em;width:.64em;height:.52em;color:var(--comb);overflow:visible}
+.egg{display:inline-block;width:.5em;height:.58em;border:.135em solid currentColor;border-radius:50% 50% 50% 50% / 60% 60% 40% 40%;
+  margin-left:.01em;margin-bottom:-.005em}
+.draw path{stroke-dasharray:100;stroke-dashoffset:100;animation:draw .7s .25s ease-out forwards}
+@keyframes draw{to{stroke-dashoffset:0}}
+@media (prefers-reduced-motion:reduce){.draw path{animation:none;stroke-dashoffset:0}}
+.tagline{font-size:var(--s-l);color:var(--nape)}
+.story{display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:24px}
+.story div{display:flex;flex-direction:column;gap:6px}
+.big{font-size:var(--s-3);font-weight:800;line-height:1;letter-spacing:-.02em}
+
+.construct{display:grid;grid-template-columns:minmax(0,280px) minmax(0,1fr);gap:32px;align-items:center}
+.construct svg{width:100%;height:auto;max-width:280px;color:var(--comb)}
+.rules{display:flex;flex-direction:column;gap:10px;margin:0;padding:0;list-style:none}
+.rules li{display:grid;grid-template-columns:110px minmax(0,1fr);gap:12px}
+.rules b{font-weight:700}
+.sizes{display:flex;flex-wrap:wrap;align-items:flex-end;gap:28px}
+.sizes figure{margin:0;display:flex;flex-direction:column;align-items:center;gap:8px}
+.sizes figcaption{font-size:var(--s-xs);color:var(--nape)}
+
+/* colour */
+.swatches{display:grid;grid-template-columns:repeat(auto-fit,minmax(170px,1fr));gap:16px}
+.sw{display:flex;flex-direction:column;gap:8px}
+.chip{height:96px;border:1px solid var(--line)}
+.sw b{font-size:var(--s-l);font-weight:700}
+.sw p{font-size:.9rem;color:var(--nape)}
+.ratio{display:flex;height:28px;border:1px solid var(--line)}
+.ratio i{display:block}
+
+/* shapes */
+.shapes{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:24px}
+.shape{display:flex;flex-direction:column;gap:8px}
+.shape .well{height:120px;display:flex;align-items:center;justify-content:center;border:1px dashed var(--line);background:var(--paper)}
+.shape svg{width:84px;height:84px;color:var(--ink)}
+.shape b{font-weight:700}
+.shape p{font-size:.9rem;color:var(--nape)}
+
+/* type */
+.typerow{display:grid;grid-template-columns:110px minmax(0,1fr);gap:16px;align-items:baseline;padding-block:10px;border-top:1px solid var(--line)}
+.typerow:first-child{border-top:0}
+.typerow span:first-child{font-size:var(--s-xs);color:var(--nape)}
+.t-math{font-family:var(--f-math);font-variant-numeric:lining-nums}
+
+/* icons */
+.icons{display:flex;flex-wrap:wrap;gap:28px;align-items:flex-end}
+.icons figure{margin:0;display:flex;flex-direction:column;align-items:center;gap:8px}
+.icons figcaption{font-size:var(--s-xs);color:var(--nape);text-align:center}
+.tile{width:120px;height:120px;border-radius:27px;display:flex;align-items:center;justify-content:center}
+.tile svg{width:74%;height:74%}
+.tile.day{background:var(--tile-day);color:var(--tile-day-pen);box-shadow:inset 0 0 0 1px var(--line)}
+.tile.night{background:var(--tile-night);color:var(--tile-night-pen)}
+.tile.comb .tk{color:var(--tile-day-pen)}
+.tab{display:flex;align-items:center;gap:8px;background:var(--sunk);border:1px solid var(--line);border-bottom:0;
+  border-radius:8px 8px 0 0;padding:6px 12px;font-size:.8rem}
+.tab svg{width:16px;height:16px;color:var(--comb)}
+
+/* in use */
+.mock{border:1px solid var(--ink);background:var(--paper);display:flex;flex-direction:column}
+.mhead{display:flex;justify-content:space-between;align-items:flex-start;gap:16px;padding:20px 24px 16px;border-bottom:2px solid var(--ink);flex-wrap:wrap}
+.mword{display:flex;align-items:flex-end;font-weight:800;font-size:2.2rem;line-height:.85;letter-spacing:-.03em;position:relative}
+.mword .flier{position:absolute;left:1.22em;top:-.6em;width:.64em;height:.52em;color:var(--comb);overflow:visible}
+.streak{display:flex;flex-direction:column;align-items:flex-end;gap:6px;font-size:.8rem;color:var(--nape)}
+.days{display:grid;grid-template-columns:repeat(14,8px);gap:4px}
+.days i{width:8px;height:8px;border:1px solid var(--line)}
+.days i.on{background:var(--ink);border-color:var(--ink)}
+.days i.today{background:var(--yolk);border-color:var(--yolk)}
+.mbar{display:flex;gap:16px;align-items:center;height:44px;padding:0 24px;border-bottom:1px solid var(--ink);font-size:var(--s-l);color:var(--nape);font-weight:500}
+.mbar span:last-child{font-size:.8rem;color:var(--comb);font-weight:400}
+.mstage{position:relative;padding:32px 24px 32px 72px;display:flex;flex-direction:column;gap:14px;
+  background-image:linear-gradient(var(--grid) 1px,transparent 1px),linear-gradient(90deg,var(--grid) 1px,transparent 1px);background-size:24px 24px}
+.mstage .qn{position:absolute;left:24px;top:32px;font-weight:800;font-size:var(--s-xl);line-height:1}
+.mstage .mk{position:absolute;right:24px;top:34px;color:var(--nape)}
+.mq{font-family:var(--f-math);font-size:var(--s-3);line-height:1.1}
+.mq .n{font-family:var(--f-text)}
+.ansl{font-size:.72rem;letter-spacing:.12em;text-transform:uppercase;color:var(--nape)}
+.ans{width:9ch;border:1.5px solid var(--ink);padding:8px;font-size:var(--s-xl);text-align:center;font-variant-numeric:tabular-nums;background:var(--paper)}
+.verdict{color:var(--comb);font-style:italic;display:flex;align-items:flex-start;gap:8px;flex-wrap:wrap}
+.verdict svg{width:1.35em;height:1.15em;flex:none;margin-top:.15em}
+.verdict .chk{color:var(--nape)}
+
+/* voice */
+.voice{display:grid;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));gap:24px}
+.voice ul{margin:0;padding:0;list-style:none;display:flex;flex-direction:column;gap:10px}
+.voice li{padding-left:18px;position:relative}
+.voice .yes li::before{content:"✓";position:absolute;left:0;color:var(--comb)}
+.voice .no li::before{content:"✗";position:absolute;left:0;color:var(--nape)}
+.voice .no li{color:var(--nape)}
+.note{font-size:.9rem;color:var(--nape);border-top:1px solid var(--line);padding-top:16px}
+
+:focus-visible{outline:2px solid var(--comb);outline-offset:2px}
+@media (max-width:720px){
+  section{grid-template-columns:minmax(0,1fr);gap:16px;padding:32px 20px}
+  .margin{padding-left:0}
+  .construct{grid-template-columns:minmax(0,1fr)}
+  .rules li,.typerow{grid-template-columns:minmax(0,1fr);gap:2px}
+  .mstage{padding:28px 16px 28px 52px}.mstage .qn{left:16px}.mstage .mk{right:16px}
+}
+</style>
+
+<svg width="0" height="0" style="position:absolute" aria-hidden="true">
+  <!-- the tick-bird: a red-pen tick whose two strokes are wings. Short wing 1, long wing 2.4, one pen width, round ends -->
+  <symbol id="bird" viewBox="0 0 64 52"><path class="bird" pathLength="100" stroke-width="5.5" d="M4 17 C9 15 15 19 19 28 C21 33 22.5 38 24 44 C28 33 34 21 42 14 C47 10 53 8 57 9 C59 9.5 60.5 11 61 13"/></symbol>
+  <symbol id="tick" viewBox="0 0 64 52"><path class="bird" stroke-width="7" d="M8 26 C14 30 19 36 23 43 C30 30 40 18 56 8"/></symbol>
+</svg>
+
+<main class="sheet">
+
+  <section aria-labelledby="h-name">
+    <div class="margin">gallo<small>Identity</small></div>
+    <div class="body hero">
+      <h1 id="h-name" class="lockup"><span class="word">gall<svg class="flier draw" aria-hidden="true"><use href="#bird"/></svg></span><span class="egg" aria-hidden="true"></span><span class="sr" style="position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0)">o</span></h1>
+      <p class="tagline">Five minutes of no-calculator maths, every day, marked in red pen.</p>
+      <div class="story">
+        <div><h3>In Russian</h3><p><span class="ru">галочка</span>, a tick mark, is the little form of <span class="ru">галка</span>, a jackdaw. The usual explanation: the mark looks like a bird in flight.</p></div>
+        <div><h3>In Spanish and Italian</h3><p><span class="ru">gallo</span> is a rooster, the bird that turns up every single day without being asked. That is the habit this app is for.</p></div>
+        <div><h3>So the mark is</h3><p>a <span class="pen">red tick that is also a bird</span>: right answer, and off you go.</p></div>
+      </div>
+    </div>
+  </section>
+
+  <section aria-labelledby="h-mark">
+    <div class="margin">Mark<small>The tick-bird</small></div>
+    <div class="body">
+      <h2 id="h-mark">One pen stroke, two wings</h2>
+      <div class="construct">
+        <svg viewBox="0 0 64 52" role="img" aria-label="The tick-bird drawn large, with construction marks">
+          <g stroke="var(--line)" stroke-width=".4" fill="none"><path d="M0 44H64M24 0V52M4 17H24M24 9H61"/></g>
+          <use href="#bird"/>
+          <g fill="var(--nape)" font-family="JetBrains Mono, monospace" font-size="3"><text x="3" y="13">tip</text><text x="26" y="50">vertex</text><text x="55" y="19">tip</text></g>
+        </svg>
+        <ul class="rules">
+          <li><b>Two wings</b><span>Short wing to long wing about 1 : 2.4, like a hand-written tick.</span></li>
+          <li><b>Curved</b><span>Both strokes bow slightly, so it reads as wings and not as a check box.</span></li>
+          <li><b>One pen</b><span>One stroke width, round ends, round join. Never filled, never outlined.</span></li>
+          <li><b>Always red</b><span>The tick is the red pen. It is never drawn in ink.</span></li>
+          <li><b>Flies up-right</b><span>Never flipped or rotated. It sits above the second <i>l</i>.</span></li>
+        </ul>
+      </div>
+      <div class="sizes" aria-label="The mark at different sizes">
+        <figure><svg width="96" height="78" style="color:var(--comb)" aria-hidden="true"><use href="#bird"/></svg><figcaption>96 px</figcaption></figure>
+        <figure><svg width="48" height="39" style="color:var(--comb)" aria-hidden="true"><use href="#bird"/></svg><figcaption>48 px</figcaption></figure>
+        <figure><svg width="24" height="20" style="color:var(--comb)" aria-hidden="true"><use href="#bird"/></svg><figcaption>24 px</figcaption></figure>
+        <figure><svg width="16" height="13" style="color:var(--comb)" aria-hidden="true"><use href="#bird"/></svg><figcaption>16 px</figcaption></figure>
+      </div>
+    </div>
+  </section>
+
+  <section aria-labelledby="h-colour">
+    <div class="margin">Colour<small>Two inks and paper</small></div>
+    <div class="body">
+      <h2 id="h-colour">Paper, ink, and a red pen</h2>
+      <p>The same colours the drill already uses, given names. Every text colour reads at 4.5 : 1 or better on the paper.</p>
+      <div class="swatches">
+        <div class="sw"><div class="chip" style="background:var(--paper)"></div><b>Eggshell</b><p>The sheet. <span class="code">#FCFAF4</span> · night <span class="code">#22201C</span></p></div>
+        <div class="sw"><div class="chip" style="background:var(--desk)"></div><b>Desk</b><p>Around the sheet. <span class="code">#E4DED0</span> · night <span class="code">#171613</span></p></div>
+        <div class="sw"><div class="chip" style="background:var(--ink)"></div><b>Jackdaw</b><p>Ink: questions, answers, the wordmark. <span class="code">#1C1B18</span> · night <span class="code">#ECE7DC</span></p></div>
+        <div class="sw"><div class="chip" style="background:var(--comb)"></div><b>Comb</b><p>The red pen: ticks, crosses, marks. <span class="code">#B02218</span> · night <span class="code">#EE8B7E</span></p></div>
+        <div class="sw"><div class="chip" style="background:var(--nape)"></div><b>Nape</b><p>Quiet text, labels, hints. <span class="code">#5F5A51</span> · night <span class="code">#A39B8C</span></p></div>
+        <div class="sw"><div class="chip" style="background:var(--yolk)"></div><b>Yolk</b><p>One place only: today's square. <span class="code">#D9A23A</span> · night <span class="code">#E2B457</span></p></div>
+      </div>
+      <h3>How much of each</h3>
+      <div class="ratio" role="img" aria-label="Paper about 80 percent, ink 15, red 4, yolk 1">
+        <i style="flex:80;background:var(--paper)"></i><i style="flex:15;background:var(--ink)"></i><i style="flex:4;background:var(--comb)"></i><i style="flex:1;background:var(--yolk)"></i>
+      </div>
+      <p class="note">Red is a pen, not a theme colour: it marks, it never fills a button or a background.</p>
+    </div>
+  </section>
+
+  <section aria-labelledby="h-shapes">
+    <div class="margin">Shapes<small>From the sheet</small></div>
+    <div class="body">
+      <h2 id="h-shapes">Five shapes, all from the answer sheet</h2>
+      <div class="shapes">
+        <div class="shape"><div class="well"><svg viewBox="0 0 64 52" style="color:var(--comb)" aria-hidden="true"><use href="#bird"/></svg></div><b>The tick-bird</b><p>The mark. Right answers, level-ups, the logo.</p></div>
+        <div class="shape"><div class="well"><svg viewBox="0 0 64 64" aria-hidden="true"><path d="M32 8 C46 8 54 24 54 38 C54 50 44 58 32 58 C20 58 10 50 10 38 C10 24 18 8 32 8Z" fill="none" stroke="currentColor" stroke-width="5"/></svg></div><b>The egg</b><p>The <i>o</i> in gallo. Slightly taller at the top.</p></div>
+        <div class="shape"><div class="well"><svg viewBox="0 0 64 64" aria-hidden="true"><path d="M14 40 A18 18 0 0 1 50 40" fill="none" stroke="var(--yolk)" stroke-width="5" stroke-linecap="round"/><path d="M6 40H58" stroke="currentColor" stroke-width="2.5" stroke-linecap="round"/><path d="M8 50H56" stroke="var(--line)" stroke-width="1.5"/></svg></div><b>Sun on a ruled line</b><p>"Every day". Sits behind the streak.</p></div>
+        <div class="shape"><div class="well"><svg viewBox="0 0 64 64" aria-hidden="true"><g stroke="var(--line)" stroke-width="1"><path d="M8 8H56M8 24H56M8 40H56M8 56H56M8 8V56M24 8V56M40 8V56M56 8V56"/></g><rect x="24" y="24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2.5"/></svg></div><b>The 24 px square</b><p>The grid everything sits on. Spacing in steps of 8.</p></div>
+        <div class="shape"><div class="well"><svg viewBox="0 0 64 64" aria-hidden="true"><path d="M12 32H52" stroke="currentColor" stroke-width="10" stroke-linecap="round"/></svg></div><b>The pen end</b><p>Every stroke ends round. No sharp corners on marks.</p></div>
+      </div>
+    </div>
+  </section>
+
+  <section aria-labelledby="h-type">
+    <div class="margin">Type<small>Figtree</small></div>
+    <div class="body">
+      <h2 id="h-type">One family, used three ways</h2>
+      <div>
+        <div class="typerow"><span>Wordmark · 800</span><span style="font-weight:800;font-size:var(--s-4);letter-spacing:-.035em;line-height:1">gallo</span></div>
+        <div class="typerow"><span>Heading · 700</span><span style="font-weight:700;font-size:var(--s-2);letter-spacing:-.01em;line-height:1.1">Mental arithmetic</span></div>
+        <div class="typerow"><span>Text · 400</span><span style="font-size:var(--s-l)">Not quite. It comes back in a few questions.</span></div>
+        <div class="typerow"><span>Label · 500</span><span style="font-size:var(--s-xs);font-weight:500;letter-spacing:.12em;text-transform:uppercase">Answer</span></div>
+        <div class="typerow"><span>Maths</span><span class="t-math" style="font-size:var(--s-2)"><span style="font-family:var(--f-text)">62</span> × <span style="font-family:var(--f-text)">7</span> = <span style="font-family:var(--f-text)">434</span></span></div>
+      </div>
+      <p class="note">Scale: major third from 16 px, so 12.8 · 16 · 20 · 25 · 31 · 39 · 49. The wordmark is always lowercase; numbers in Figtree, only operators and brackets in the maths face.</p>
+    </div>
+  </section>
+
+  <section aria-labelledby="h-icons">
+    <div class="margin">Icons<small>Home screen and tab</small></div>
+    <div class="body">
+      <h2 id="h-icons">The bird on its own</h2>
+      <div class="icons">
+        <figure><div class="tile day"><svg viewBox="0 0 64 52" aria-hidden="true"><use href="#bird"/></svg></div><figcaption>Home screen</figcaption></figure>
+        <figure><div class="tile night"><svg viewBox="0 0 64 52" aria-hidden="true"><use href="#bird"/></svg></div><figcaption>Home screen, dark</figcaption></figure>
+        <figure><div class="tile day comb"><svg viewBox="0 0 64 64" aria-hidden="true">
+          <g class="tk"><svg x="6" y="18" width="20" height="17" viewBox="0 0 64 52" style="color:var(--tile-day-pen)"><use href="#tick"/></svg>
+          <svg x="22" y="10" width="20" height="17" viewBox="0 0 64 52" style="color:var(--tile-day-pen)"><use href="#tick"/></svg>
+          <svg x="38" y="18" width="20" height="17" viewBox="0 0 64 52" style="color:var(--tile-day-pen)"><use href="#tick"/></svg></g>
+          <path d="M14 46 C22 40 42 40 50 46" fill="none" stroke="var(--tile-day-ink)" stroke-width="4" stroke-linecap="round"/></svg></div>
+          <figcaption>Alternative: the comb,<br>three ticks</figcaption></figure>
+        <figure><div class="tab"><svg viewBox="0 0 64 52" aria-hidden="true"><use href="#bird"/></svg>gallo</div><figcaption>Browser tab, 16 px</figcaption></figure>
+      </div>
+    </div>
+  </section>
+
+  <section aria-labelledby="h-use">
+    <div class="margin">In use<small>The drill</small></div>
+    <div class="body">
+      <h2 id="h-use">On the page</h2>
+      <div class="mock" role="img" aria-label="The drill page with the gallo identity: header, timer, a question and a marked wrong answer">
+        <div class="mhead">
+          <div class="mword">gall<svg class="flier" aria-hidden="true"><use href="#bird"/></svg><span class="egg"></span></div>
+          <div class="streak"><div class="days"><i class="on"></i><i class="on"></i><i></i><i class="on"></i><i class="on"></i><i class="on"></i><i class="on"></i><i class="on"></i><i></i><i class="on"></i><i class="on"></i><i class="on"></i><i class="on"></i><i class="today"></i></div>6 days</div>
+        </div>
+        <div class="mbar"><span>4:57</span><span>1 coming back</span></div>
+        <div class="mstage">
+          <span class="qn">7</span><span class="mk">[1]</span>
+          <div class="mq"><span class="n">62</span> × <span class="n">7</span></div>
+          <div><div class="ansl">Answer</div><div class="ans">432</div></div>
+          <div class="verdict"><svg viewBox="0 0 50 50" class="bird" stroke-width="5"><path d="M9 8 C20 20 32 32 43 44"/><path d="M42 7 C30 20 19 31 8 43"/></svg><span>Not quite. It comes back in a few questions <span class="chk">· Check the last digit: work it out with just the last digits.</span></span></div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section aria-labelledby="h-voice">
+    <div class="margin">Voice<small>Like an examiner</small></div>
+    <div class="body">
+      <h2 id="h-voice">Short, plain, a little dry</h2>
+      <div class="voice">
+        <ul class="yes" aria-label="Write like this"><li>correct · 3.1 s</li><li>Not quite. It comes back in a few questions.</li><li>6 days</li><li>Surds → level 2</li></ul>
+        <ul class="no" aria-label="Not like this"><li>Amazing job, you're on fire!</li><li>Oops! Let's try that again 😅</li><li>Good morning, early bird!</li><li>Cock-a-doodle-doo</li></ul>
+      </div>
+      <p class="note">Daily, not morning: practice happens after school. The only movement is the tick drawing itself. No crowing, no confetti. The name clashes only with a wine company (E. &amp; J. Gallo), a different field.</p>
+    </div>
+  </section>
+
+</main>
