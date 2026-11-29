@@ -214,14 +214,14 @@ body.touch.running .cardctl .fade{display:none}
 body.touch.running #runctl button{padding:6px 14px}
 body.touch #keys,body.touch #sign,body.touch #outBox{display:none!important}   /* the keyboard has these keys */
 body.touch .ansbox.expr input{caret-color:transparent}
-/* the keyboard: same paper, ink and corners as the page; Enter in flash, delete in the red pen */
-.kb{flex:none;display:grid;gap:6px;padding:8px 8px calc(8px + env(safe-area-inset-bottom,0px));background:var(--surface);
+/* the keyboard: same paper and ink as the page, corners rounded 3 px; Enter in flash, delete in the red pen */
+.kb{flex:none;display:grid;gap:5px;padding:6px 6px calc(6px + env(safe-area-inset-bottom,0px));background:var(--surface);
   border-top:1px solid var(--ink);touch-action:manipulation}
 .kb.num{grid-template-columns:repeat(4,minmax(0,1fr))}
 .kb.expr{grid-template-columns:repeat(6,minmax(0,1fr))}
-.kb button{height:52px;padding:0;border-radius:6px;border:1px solid var(--line);background:var(--sunk);color:var(--ink);
-  font-size:var(--fs-xl);font-weight:500;font-variant-numeric:tabular-nums lining-nums;line-height:1}
-.kb.expr button{height:48px;font-size:var(--fs-l)}
+.kb button{height:44px;padding:0;border-radius:3px;border:1px solid var(--line);background:var(--sunk);color:var(--ink);
+  font-size:var(--fs-l);font-weight:500;font-variant-numeric:tabular-nums lining-nums;line-height:1}
+.kb.expr button{height:40px;font-size:var(--fs-l)}
 .kb button.sym{font-size:var(--fs-l)}
 .kb button:focus,.kb button:focus-visible{outline:none}
 .kb button.hit{animation:hit .35s ease-out}   /* a ring on the press that fades to nothing: it can never stay */
