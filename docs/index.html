@@ -3,17 +3,17 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,viewport-fit=cover">
-<meta name="description" content="Quick Maths: a daily five-minute no-calculator drill for TMUA, A-level, Further Maths and STEP.">
+<meta name="description" content="vmig: a daily five-minute no-calculator drill for TMUA, A-level, Further Maths and STEP.">
 <link rel="icon" href="icon.svg" type="image/svg+xml">
 <link rel="icon" href="icon-32.png" type="image/png" sizes="32x32">
 <link rel="icon" href="icon-192.png" type="image/png" sizes="192x192">
 <link rel="apple-touch-icon" href="apple-touch-icon.png">
-<meta name="apple-mobile-web-app-title" content="Quick Maths">
+<meta name="apple-mobile-web-app-title" content="vmig">
 </head>
 <body>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,viewport-fit=cover">
-<title>Quick Maths</title>
+<title>vmig</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Figtree:ital,wght@0,400;0,500;0,600;0,700;0,800;1,400&family=Noto+Sans+Math&display=swap">
@@ -66,13 +66,11 @@ body{background:var(--bg);color:var(--ink);font-family:var(--font-text);margin:0
 /* ---- header: title on the left, streak on the right ---- */
 header{display:flex;justify-content:space-between;align-items:center;gap:16px;border-bottom:2px solid var(--ink);padding-bottom:16px}
 h1{font-size:var(--fs-d);font-weight:700;margin:0;line-height:1.05;letter-spacing:-.015em;color:var(--accent);display:flex;align-items:center;gap:.28em}
-/* the logo: + − × ÷ in ink, the × in red pen. Same drawing as scripts/make-icons.mjs, which makes the tab and home-screen icons */
-.logo{width:.9em;height:.9em;flex:none}.logo g{stroke:currentColor}.logo .pen{stroke:var(--mark)}.logo circle{fill:currentColor}
-.streak{font-size:var(--fs-s);color:var(--muted);text-align:right;flex:none}
-.streak .days{display:grid;grid-template-columns:repeat(14,8px);gap:4px;justify-content:end;margin:8px 0}
-.streak .days i{width:8px;height:8px;border:1px solid var(--line)}
+.streak{font-size:var(--fs-m);color:var(--muted);text-align:right;flex:none}
+.streak .days{display:grid;grid-template-columns:repeat(14,14px);gap:5px;justify-content:end;margin:0 0 10px}
+.streak .days i{width:14px;height:14px;border:1px solid var(--line)}
 .streak .days i.on{background:var(--ink);border-color:var(--ink)}
-.streak .days i.today{outline:1px solid var(--mark);outline-offset:1px}
+.streak .days i.today{outline:1.5px solid var(--mark);outline-offset:2px}
 
 /* ---- drill card ---- */
 .card{background-color:var(--surface);border:0;border-radius:0;display:flex;flex-direction:column;min-height:320px;position:relative;
@@ -191,7 +189,7 @@ kbd{font-family:var(--font-text);font-size:var(--fs-s);border:1px solid var(--li
 @media (hover:hover){#reviewBtn:hover,#exportBtn:hover{background:var(--sunk)}}
 #exportBtn{border-color:var(--muted)}   /* third of the row: same shape, a quieter edge */
 @media (max-width:560px){
-  header{flex-direction:column;gap:8px}.streak{text-align:left}.streak .days{justify-content:start}   /* the streak under the title */
+  header{flex-direction:column;align-items:flex-start;gap:12px}.streak{text-align:left}.streak .days{justify-content:start}   /* the streak under the title */
   button.primary,#reviewBtn,#exportBtn{font-size:var(--fs-l);padding:8px 16px}}   /* Again and Last practice stay side by side */
 .cardctl .score{font-size:var(--fs-l);font-weight:700;font-variant-numeric:tabular-nums lining-nums}
 #resScore{font-size:var(--fs-xl);font-weight:700;color:var(--mark);font-variant-numeric:tabular-nums lining-nums}
@@ -373,7 +371,7 @@ details.info h2{margin:16px 0 8px}
 <div class="wrap">
   <header>
     <div>
-      <h1><svg class="logo" viewBox="0 0 64 64" aria-hidden="true"><g fill="none" stroke-width="6" stroke-linecap="round"><path d="M10 19H28M19 10V28M36 19H54M36 45H54"/><path class="pen" d="M12 38L26 52M26 38L12 52"/></g><circle cx="45" cy="36" r="3.5"/><circle cx="45" cy="54" r="3.5"/></svg>Quick Maths</h1>
+      <h1>vmig</h1>
     </div>
     <div class="streak"><div class="days" id="streakDays" aria-hidden="true"></div><span id="streakL">no sessions yet</span></div>
   </header>
@@ -2098,7 +2096,7 @@ function exportText(){
   const when=`${ymd(b)} ${pad(b.getHours())}:${pad(b.getMinutes())}`;
   const ops=r.focus.length===CATS.length?`all ${CATS.length} operations`:r.focus.map((c)=>GEN[c].name).join(", ");
   const len=r.endless?`endless, ${clockText(r.mainMs||0)} played`:`${r.mins} min`;
-  const L=["Quick Maths · practice export",`${when} · ${len} · ${ops}`,
+  const L=["vmig · practice export",`${when} · ${len} · ${ops}`,
     r.n?`Score: ${r.right}/${r.n} right first time (${Math.round(100*r.right/r.n)}%)`+(r.shelf.length?` · ${r.fixed} of ${r.shelf.length} set-aside fixed in review`:""):"No questions answered",
     "","Result is the outcome of the last try at that showing. Time is the first answer at that showing.",""];
   e.forEach((x,i)=>{
