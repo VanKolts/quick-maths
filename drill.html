@@ -170,15 +170,18 @@ kbd{font-family:var(--font-text);font-size:var(--fs-s);border:1px solid var(--li
 .stage{position:relative;z-index:1}
 #runctl,#result{display:flex;align-items:center;gap:var(--pad);flex-wrap:wrap}
 .cardctl .score,#result{align-self:center}
-#result{flex-direction:column;align-items:flex-start;gap:0;flex-wrap:nowrap}   /* score over its line of summary, beside the pair */
+#result{flex-direction:column;align-items:flex-start;gap:0;flex-wrap:nowrap;order:-1;flex-basis:100%}   /* the result first, on its own row, then the buttons */
 /* Last practice is Again's partner: the same height (so the bottoms line up) and type size, a still solid edge
    where Again's runs, and no fill — it reads as the second of a pair, not a stray small button */
-#reviewBtn,#exportBtn{font-size:var(--fs-xl);font-weight:500;padding:8px 24px;border:1px solid var(--ink);background:transparent;color:var(--ink)}
+#reviewBtn,#exportBtn{height:var(--start-h);font-size:var(--fs-xl);font-weight:500;padding:0 24px;border:1px solid var(--ink);background:transparent;color:var(--ink)}
 @media (hover:hover){#reviewBtn:hover,#exportBtn:hover{background:var(--sunk)}}
 #exportBtn{border-color:var(--muted)}   /* third of the row: same shape, a quieter edge */
 @media (max-width:560px){
   header{flex-direction:column;align-items:flex-start;gap:12px}.streak{text-align:left}.streak .days{justify-content:start}   /* the streak under the title */
-  button.primary,#reviewBtn,#exportBtn{font-size:var(--fs-l);padding:8px 16px}button.primary{padding:0 16px}
+  button.primary,#reviewBtn,#exportBtn{font-size:var(--fs-l);padding:0 16px}
+  /* phones: Again fills its row beside the gear; Last practice and Export split the next row in two */
+  body:not(.running) #start{flex:1 1 calc(100% - var(--start-h) - var(--pad))}
+  #reviewBtn,#exportBtn{flex:1 1 calc(50% - var(--pad))}
   .wrap{--start-h:40px}}   /* Again and Last practice stay side by side */
 .cardctl .score{font-size:var(--fs-l);font-weight:700;font-variant-numeric:tabular-nums lining-nums}
 #resScore{font-size:var(--fs-xl);font-weight:700;color:var(--mark);font-variant-numeric:tabular-nums lining-nums}
@@ -277,8 +280,9 @@ button.primary .ants rect{x:1px;y:1px;width:calc(100% - 2px);height:calc(100% - 
    letters (Figtree 800 is 0.156 em thick: 3.9 px at 25 px). Sized in em, so it scales with Start's type on phones */
 button.square{width:var(--start-h);height:var(--start-h);padding:0;display:inline-flex;align-items:center;justify-content:center;
   border:2px solid var(--accent);border-radius:0;background:var(--start-bg);color:var(--accent);font-size:var(--fs-xl);flex:none}   /* a full line, the colour of Start's dashes */
-button.square svg{width:.8em;height:.8em;overflow:visible}
-button.square circle{fill:none;stroke:currentColor;stroke-width:3.9}
+button.square svg{width:.9em;height:.9em;overflow:visible}
+button.square circle{fill:none;stroke:currentColor;stroke-width:4.2}   /* 4.2 of 24 units at .9 em = 3.9 px, Start's letter stroke */
+button.square path{fill:none;stroke:currentColor;stroke-width:4.2;stroke-linecap:butt}   /* the teeth */
 button.square[aria-expanded=true]{background:var(--accent-soft)}
 @media (hover:hover){button.square:hover{background:var(--accent-soft)}}
 /* Review: the session's questions on a near-full-screen sheet — the list down the left, one question and its
@@ -409,7 +413,7 @@ details.info h2{margin:16px 0 8px}
     <div class="cardctl" id="cardctl">
       <span class="fade" aria-hidden="true"><i style="opacity:0.053"></i><i style="opacity:0.105"></i><i style="opacity:0.158"></i><i style="opacity:0.211"></i><i style="opacity:0.263"></i><i style="opacity:0.316"></i><i style="opacity:0.368"></i><i style="opacity:0.421"></i><i style="opacity:0.474"></i><i style="opacity:0.526"></i><i style="opacity:0.579"></i><i style="opacity:0.632"></i><i style="opacity:0.684"></i><i style="opacity:0.737"></i><i style="opacity:0.789"></i><i style="opacity:0.842"></i><i style="opacity:0.895"></i><i style="opacity:0.947"></i></span>
       <button class="primary" id="start"><span id="startLbl">Start</span><svg class="ants" aria-hidden="true"><rect/></svg></button>
-      <button class="square" id="focusBtn" aria-expanded="false" aria-controls="focusDlg" aria-label="Focus" title="Focus"><svg viewBox="0 0 20 20" aria-hidden="true"><circle cx="10" cy="10" r="8.05"/></svg></button>
+      <button class="square" id="focusBtn" aria-expanded="false" aria-controls="focusDlg" aria-label="Settings" title="Settings"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="5.6"/><path d="M12 1.2V5M12 19V22.8M1.2 12H5M19 12H22.8M4.4 4.4L7 7M17 17L19.6 19.6M4.4 19.6L7 17M17 7L19.6 4.4"/></svg></button>
       <span id="runctl" hidden><button id="hintBtn">Hint <kbd>?</kbd></button>
         <button id="skip">Skip <kbd>Esc</kbd></button>
         <button id="stop">Stop</button></span>
@@ -432,7 +436,7 @@ details.info h2{margin:16px 0 8px}
 
 
   <dialog class="fx" id="focusDlg" aria-labelledby="fxTitle">
-    <div class="rvbar"><h2 id="fxTitle">Focus</h2><button id="focusDone">Done</button></div>
+    <div class="rvbar"><h2 id="fxTitle">Settings</h2><button id="focusDone">Done</button></div>
     <div class="fxbody">
     <h3 class="label">Topics</h3>
     <div class="chips" id="chips"></div>
@@ -2188,7 +2192,7 @@ function saveFocus(){try{localStorage.setItem("qm-focus",JSON.stringify({cats:[.
 function renderFocusBtn(){
   const t=focus.size===CATS.length?"All topics":focus.size===1?GEN[[...focus][0]].name:`${focus.size} topics`;
   const l=lvFilter.size?`level ${[...lvFilter].sort().join(", ")}`:"adaptive levels";
-  const b=$("focusBtn"),txt=`Focus: ${t} · ${l}`;b.title=txt;b.setAttribute("aria-label",txt);}   // the button shows only its circle
+  const b=$("focusBtn"),txt=`Settings: ${t} · ${l}`;b.title=txt;b.setAttribute("aria-label",txt);}   // the button shows only its gear
 function renderLength(){   // the length is said once, by the clock; Start is just Start
   $("startLbl").textContent="Start";
   if(!run)$("clock").textContent=runMin?clockText(runMin*60000):"∞";}
