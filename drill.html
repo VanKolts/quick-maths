@@ -168,7 +168,7 @@ kbd{font-family:var(--font-text);font-size:var(--fs-s);border:1px solid var(--li
 /* Last practice is Again's partner: the same height (so the bottoms line up) and type size, a still solid edge
    where Again's runs, and no fill — it reads as the second of a pair, not a stray small button */
 #reviewBtn,#exportBtn{font-size:var(--fs-xl);font-weight:500;padding:8px 24px;border:1px solid var(--ink);background:transparent;color:var(--ink)}
-#reviewBtn:hover,#exportBtn:hover{background:var(--sunk)}
+@media (hover:hover){#reviewBtn:hover,#exportBtn:hover{background:var(--sunk)}}
 #exportBtn{border-color:var(--muted)}   /* third of the row: same shape, a quieter edge */
 @media (max-width:560px){
   header{flex-direction:column;gap:8px}.streak{text-align:left}.streak .days{justify-content:start}   /* the streak under the title */
@@ -223,6 +223,9 @@ body.touch .ansbox.expr input{caret-color:transparent}
   font-size:var(--fs-xl);font-weight:500;font-variant-numeric:tabular-nums lining-nums;line-height:1}
 .kb.expr button{height:48px;font-size:var(--fs-l)}
 .kb button.sym{font-size:var(--fs-l)}
+.kb button:focus,.kb button:focus-visible{outline:none}
+.kb button.hit{animation:hit .35s ease-out}   /* a ring on the press that fades to nothing: it can never stay */
+@keyframes hit{from{box-shadow:0 0 0 2px var(--accent)}to{box-shadow:0 0 0 2px transparent}}
 .kb button:active:not(:disabled){transform:translateY(1px);background:var(--accent-soft)}
 .kb .enter{background:var(--flash);border-color:var(--flash);color:var(--on-flash);font-size:var(--fs-m);font-weight:700}
 .kb .enter:active:not(:disabled){background:var(--flash);filter:brightness(.92)}
@@ -235,7 +238,7 @@ body.touch .ansbox.expr input{caret-color:transparent}
 /* ---- controls ---- */
 button{font-family:var(--font-text);font-size:var(--fs-m);padding:8px 16px;
   border:1px solid var(--line);border-radius:2px;background:var(--surface);color:var(--ink);cursor:pointer}
-button:hover{border-color:var(--accent)}
+@media (hover:hover){button:hover{border-color:var(--accent)}}   /* phones keep :hover after a tap, so only with a mouse */
 button:focus-visible{outline:2px solid var(--accent);outline-offset:1px}
 button:active:not(:disabled){transform:translateY(1px)}   /* every button presses in */
 button.primary:active{background:var(--accent-soft)}
@@ -246,14 +249,14 @@ button.primary .ants{position:absolute;inset:0;width:100%;height:100%;pointer-ev
 button.primary .ants rect{x:1px;y:1px;width:calc(100% - 2px);height:calc(100% - 2px);fill:none;stroke:var(--accent);
   stroke-width:2;stroke-dasharray:5 4;animation:march .9s linear infinite}
 @keyframes march{to{stroke-dashoffset:-9}}
-button.primary:hover{background:var(--accent-soft)}
+@media (hover:hover){button.primary:hover{background:var(--accent-soft)}}
 @media (prefers-reduced-motion:reduce){button.primary .ants rect{animation:none}}
 .chips{display:flex;gap:8px;flex-wrap:wrap}
 .chip{font-size:var(--fs-s);padding:4px 12px;border:1px solid var(--line);
   border-radius:4px;background:transparent;color:var(--muted);cursor:pointer;min-height:24px}
 .chip[aria-pressed=true]{background:var(--ink);border-color:var(--ink);color:var(--surface);font-weight:700}
 .focusbtn{background:transparent;border-color:var(--line);color:var(--muted);font-weight:500}
-.focusbtn:hover{border-color:var(--accent);color:var(--accent)}
+@media (hover:hover){.focusbtn:hover{border-color:var(--accent);color:var(--accent)}}
 /* Review: the session's questions on a near-full-screen sheet — the list down the left, one question and its
    full working on the right. Same paper, same two inks; square corners, no shadow. */
 dialog.rv{position:fixed;inset:16px;width:auto;height:auto;max-width:none;max-height:none;margin:0;padding:0;
@@ -2364,7 +2367,10 @@ function showKb(ex){const kb=$("kb"),want=ex?"expr":"num";kb.hidden=false;if(kbF
   kb.innerHTML=(ex?KB_EXPR:KB_NUM).map((k)=>`<button type="button" data-k="${k}" class="${k==="enter"?"enter":k==="del"?"del":/^[0-9x]$/.test(k)?"":"sym"}"`+
     ` aria-label="${KB_NAME[k]||k}">${KB_LABEL[k]||k}</button>`).join("");}
 $("kb").addEventListener("pointerdown",(e)=>{if(e.target.closest("button"))e.preventDefault();});   // the answer box keeps the focus
-$("kb").addEventListener("click",(e)=>{const b=e.target.closest("button");if(b)kbPress(b.dataset.k);});
+$("kb").addEventListener("animationend",(e)=>e.target.classList.remove("hit"));
+$("kb").addEventListener("click",(e)=>{const b=e.target.closest("button");if(!b)return;
+  b.classList.remove("hit");void b.offsetWidth;b.classList.add("hit");   // restart the ring on every press
+  b.blur();kbPress(b.dataset.k);});
 function kbPress(k){const a=$("ans");if(!run||!cur)return;
   if(k==="enter"){submit();return;}
   if(a.disabled)return;
