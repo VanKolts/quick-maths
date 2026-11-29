@@ -220,16 +220,17 @@ body.touch.running{position:fixed;inset:0;overflow:hidden;overscroll-behavior:no
   -webkit-user-select:none;user-select:none;-webkit-touch-callout:none}
 body.touch.running .wrap{max-width:none;height:100%}
 body.touch.running .card{height:100%;min-height:0;padding-top:env(safe-area-inset-top,0px)}
-body.touch.running .bar{flex:none}
+body.touch.running .bar{flex:none;padding:0 6px}   /* the clock on the same left line as everything else */
 body.touch.running .stage{flex:1 1 0;min-height:0;overflow-y:auto;overscroll-behavior:contain;touch-action:pan-y;
-  padding:24px 16px 16px 48px;gap:12px}
-body.touch.running .stage[data-qn]::before{left:16px;top:24px}
-body.touch.running .stage::after{right:16px;top:24px}
+  padding:20px 6px 12px;gap:12px}   /* 6 px: the keyboard's own edge, so question, answer and keys share one left line */
+body.touch.running .stage[data-qn]::before{display:none}   /* no margin for the number: it leads the topic line instead */
+body.touch.running #cat[data-qn]::before{content:attr(data-qn) "\00a0\00a0·\00a0\00a0";color:var(--ink);font-weight:700}
+body.touch.running .stage::after{right:6px;top:20px}
 body.touch.running .qtext{font-size:var(--fs-d)}
 body.touch.running .qtext.long{font-size:var(--fs-xl)}
 /* Hint, Skip and Stop sit on the keyboard's own grid, over its first three columns (7, 8, 9), with the same edges,
-   gaps and corners; the score takes the rest of the row. The line above them starts the keyboard block. */
-body.touch.running .cardctl{flex:none;display:grid;gap:5px;padding:6px 6px 0;border-top:1px solid var(--ink);
+   gaps and corners; the score takes the rest of the row. They sit above the line that starts the keys. */
+body.touch.running .cardctl{flex:none;display:grid;gap:5px;padding:6px;
   grid-template-columns:repeat(4,minmax(0,1fr))}
 body.touch.running .cardctl.expr{grid-template-columns:repeat(6,minmax(0,1fr))}
 body.touch.running .cardctl .fade{display:none}
@@ -239,8 +240,8 @@ body.touch.running .cardctl .score{grid-column:4 / -1;justify-self:end;align-sel
 body.touch #keys,body.touch #sign,body.touch #outBox{display:none!important}   /* the keyboard has these keys */
 body.touch .ansbox.expr input{caret-color:transparent}
 /* the keyboard: same paper and ink as the page, corners rounded 3 px; Enter in flash, delete in the red pen */
-.kb{flex:none;display:grid;gap:5px;padding:5px 6px calc(6px + env(safe-area-inset-bottom,0px));background:var(--surface);
-  touch-action:manipulation}
+.kb{flex:none;display:grid;gap:5px;padding:6px 6px calc(6px + env(safe-area-inset-bottom,0px));background:var(--surface);
+  border-top:1px solid var(--ink);touch-action:manipulation}
 .kb.num{grid-template-columns:repeat(4,minmax(0,1fr))}
 .kb.expr{grid-template-columns:repeat(6,minmax(0,1fr))}
 .kb button{height:44px;padding:0;border-radius:3px;border:1px solid var(--line);background:var(--sunk);color:var(--ink);
@@ -1804,7 +1805,7 @@ function updateBar(){
   if(!run)return;
   $("score").textContent=`${run.right} / ${run.n}`;
   $("qn").textContent=run.phase==="review"?`R${run.ri+1} / ${run.shelf.length}`:`Q${run.n+1}`;
-  $("q").parentElement.dataset.qn=run.phase==="review"?`R${run.ri+1}`:run.n+1;
+  const qn=run.phase==="review"?`R${run.ri+1}`:run.n+1;$("q").parentElement.dataset.qn=qn;$("cat").dataset.qn=qn;
   const parts=[];if(run.phase==="main"){if(run.later.length)parts.push(`${run.later.length} coming back`);
     if(run.shelf.length)parts.push(`${run.shelf.length} set aside`);}
   $("aside").textContent=parts.join(" · ");
@@ -2020,7 +2021,7 @@ function finish(){
   const done=run; run=null; cur=null;
   document.body.classList.remove("running");
   $("runctl").hidden=true;$("ansrow").hidden=true;$("keys").hidden=true;$("kb").hidden=true;$("tip").hidden=true;$("worked").hidden=true;$("sol").hidden=true;
-  delete $("q").parentElement.dataset.qn;
+  delete $("q").parentElement.dataset.qn;delete $("cat").dataset.qn;
   $("ans").disabled=true;$("ans").value="";renderLength();$("cat").hidden=true;setSecond(false);
   $("q").classList.remove("long");$("q").textContent="";$("q").hidden=true;$("hint").hidden=true;
   $("resScore").textContent=done.n?`${done.right} / ${done.n}`:"";$("resScore").hidden=!done.n;
