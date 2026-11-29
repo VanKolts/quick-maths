@@ -43,7 +43,7 @@
 [hidden]{display:none!important}   /* else display:flex rules beat the hidden attribute */
 body{background:var(--bg);color:var(--ink);font-family:var(--font-text);margin:0;
   padding-inline:16px;padding-block:24px 48px;line-height:1.5;-webkit-font-smoothing:antialiased}
-.wrap{max-width:720px;margin:0 auto;display:flex;flex-direction:column}
+.wrap{--start-h:46px;max-width:720px;margin:0 auto;display:flex;flex-direction:column}   /* --start-h: Start and Focus */
 .wrap>*{min-width:0}   /* a wide table scrolls inside its box instead of widening the page */
 /* rhythm, not one gap: the header sits off the sheet, Focus hangs just under it, stats and footer are their own sections */
 .wrap>header{margin-bottom:32px}.wrap>#focusRow{margin-top:16px}.wrap>section{margin-top:48px}.wrap>footer{margin-top:48px}
@@ -177,7 +177,8 @@ kbd{font-family:var(--font-text);font-size:var(--fs-s);border:1px solid var(--li
 #exportBtn{border-color:var(--muted)}   /* third of the row: same shape, a quieter edge */
 @media (max-width:560px){
   header{flex-direction:column;align-items:flex-start;gap:12px}.streak{text-align:left}.streak .days{justify-content:start}   /* the streak under the title */
-  button.primary,#reviewBtn,#exportBtn{font-size:var(--fs-l);padding:8px 16px}}   /* Again and Last practice stay side by side */
+  button.primary,#reviewBtn,#exportBtn{font-size:var(--fs-l);padding:8px 16px}button.primary{padding:0 16px}
+  .wrap{--start-h:40px}}   /* Again and Last practice stay side by side */
 .cardctl .score{font-size:var(--fs-l);font-weight:700;font-variant-numeric:tabular-nums lining-nums}
 #resScore{font-size:var(--fs-xl);font-weight:700;color:var(--mark);font-variant-numeric:tabular-nums lining-nums}
 #resNote{font-size:var(--fs-s);color:var(--muted);max-width:28ch;line-height:1.35}
@@ -255,7 +256,7 @@ button:focus-visible{outline:2px solid var(--accent);outline-offset:1px}
 button:active:not(:disabled){transform:translateY(1px)}   /* every button presses in */
 button.primary:active{background:var(--accent-soft)}
 /* Start: a dotted outline that runs clockwise — an SVG rectangle whose dashes slide along its own path */
-button.primary{position:relative;border:0;padding:8px 32px;font-size:var(--fs-xl);font-weight:800;color:var(--accent);
+button.primary{position:relative;border:0;padding:0 32px;height:var(--start-h);font-size:var(--fs-xl);font-weight:800;color:var(--accent);
   border-radius:0;background:var(--start-bg)}
 button.primary .ants{position:absolute;inset:0;width:100%;height:100%;pointer-events:none;overflow:visible}
 button.primary .ants rect{x:1px;y:1px;width:calc(100% - 2px);height:calc(100% - 2px);fill:none;stroke:var(--accent);
@@ -267,8 +268,14 @@ button.primary .ants rect{x:1px;y:1px;width:calc(100% - 2px);height:calc(100% - 
 .chip{font-size:var(--fs-s);padding:4px 12px;border:1px solid var(--line);
   border-radius:4px;background:transparent;color:var(--muted);cursor:pointer;min-height:24px}
 .chip[aria-pressed=true]{background:var(--ink);border-color:var(--ink);color:var(--surface);font-weight:700}
-.focusbtn{background:transparent;border-color:var(--line);color:var(--muted);font-weight:500}
-@media (hover:hover){.focusbtn:hover{border-color:var(--accent);color:var(--accent)}}
+/* Focus: a square as tall as Start, in Start's colours, holding an open circle drawn with the same stroke as Start's
+   letters (Figtree 800 is 0.156 em thick: 3.9 px at 25 px). Sized in em, so it scales with Start's type on phones */
+button.square{width:var(--start-h);height:var(--start-h);padding:0;display:inline-flex;align-items:center;justify-content:center;
+  border:0;border-radius:0;background:var(--start-bg);color:var(--accent);font-size:var(--fs-xl)}
+button.square svg{width:.8em;height:.8em;overflow:visible}
+button.square circle{fill:none;stroke:currentColor;stroke-width:3.9}
+button.square[aria-expanded=true]{background:var(--accent-soft)}
+@media (hover:hover){button.square:hover{background:var(--accent-soft)}}
 /* Review: the session's questions on a near-full-screen sheet — the list down the left, one question and its
    full working on the right. Same paper, same two inks; square corners, no shadow. */
 dialog.rv{position:fixed;inset:16px;width:auto;height:auto;max-width:none;max-height:none;margin:0;padding:0;
@@ -413,7 +420,7 @@ details.info h2{margin:16px 0 8px}
     </div>
   </dialog>
 
-  <div id="focusRow"><button class="chip focusbtn" id="focusBtn" aria-expanded="false" aria-controls="focusDlg">Focus</button></div>
+  <div id="focusRow"><button class="square" id="focusBtn" aria-expanded="false" aria-controls="focusDlg" aria-label="Focus" title="Focus"><svg viewBox="0 0 20 20" aria-hidden="true"><circle cx="10" cy="10" r="8.05"/></svg></button></div>
 
   <div class="focuspanel" id="focusDlg" hidden>
     <h3 class="label">Topics</h3>
@@ -2170,7 +2177,7 @@ function saveFocus(){try{localStorage.setItem("qm-focus",JSON.stringify({cats:[.
 function renderFocusBtn(){
   const t=focus.size===CATS.length?"All topics":focus.size===1?GEN[[...focus][0]].name:`${focus.size} topics`;
   const l=lvFilter.size?`level ${[...lvFilter].sort().join(", ")}`:"adaptive levels";
-  $("focusBtn").textContent=`Focus: ${t} · ${l}`;}
+  const b=$("focusBtn"),txt=`Focus: ${t} · ${l}`;b.title=txt;b.setAttribute("aria-label",txt);}   // the button shows only its circle
 function renderLength(){   // the length is said once, by the clock; Start is just Start
   $("startLbl").textContent="Start";
   if(!run)$("clock").textContent=runMin?clockText(runMin*60000):"∞";}
