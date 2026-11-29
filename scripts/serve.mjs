@@ -22,6 +22,15 @@ createServer(async (req, res) => {
     res.writeHead(200, { 'Content-Type': 'text/html', 'Cache-Control': 'no-store' });
     res.end(bytes); return;
   }
+  // /site/ = docs/ exactly as GitHub Pages serves it, icons included (run build-site.mjs first)
+  const site = path.match(/^\/site\/(index\.html|icon\.svg|apple-touch-icon\.png)?$/);
+  if (site) {
+    const name = site[1] || 'index.html';
+    const type = { html: 'text/html; charset=utf-8', svg: 'image/svg+xml', png: 'image/png' }[name.split('.').pop()];
+    try { const bytes = await readFile(join(ROOT, 'docs', name)); res.writeHead(200, { 'Content-Type': type, 'Cache-Control': 'no-store' }); res.end(bytes); }
+    catch { res.writeHead(404); res.end('not found'); }
+    return;
+  }
   // /previews/<name>.html = design previews built by scripts/make-previews.py
   const pv = path.match(/^\/previews\/([a-z-]+)\.html$/);
   if (path !== '/' && path !== '/drill.html' && !pv) { res.writeHead(404); res.end('not found'); return; }

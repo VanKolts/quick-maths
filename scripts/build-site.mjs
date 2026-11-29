@@ -11,6 +11,9 @@ const body = await readFile(join(ROOT, 'drill.html'), 'utf8');
 const page = '<!doctype html>\n<html lang="en-GB">\n<head>\n<meta charset="utf-8">\n'
   + '<meta name="viewport" content="width=device-width,initial-scale=1">\n'
   + '<meta name="description" content="Quick Maths: a daily five-minute no-calculator drill for TMUA, A-level, Further Maths and STEP.">\n'
+  + '<link rel="icon" href="icon.svg" type="image/svg+xml">\n'   // icons made by scripts/make-icons.mjs
+  + '<link rel="apple-touch-icon" href="apple-touch-icon.png">\n'
+  + '<meta name="apple-mobile-web-app-title" content="Quick Maths">\n'
   + '</head>\n<body>\n' + body + '\n</body>\n</html>\n';
 await writeFile(join(ROOT, 'docs', 'index.html'), page);
 console.log(`docs/index.html written (${page.length} bytes)`);

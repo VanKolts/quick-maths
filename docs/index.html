@@ -4,6 +4,9 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <meta name="description" content="Quick Maths: a daily five-minute no-calculator drill for TMUA, A-level, Further Maths and STEP.">
+<link rel="icon" href="icon.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="apple-touch-icon.png">
+<meta name="apple-mobile-web-app-title" content="Quick Maths">
 </head>
 <body>
 <meta charset="utf-8">
@@ -57,7 +60,9 @@ body{background:var(--bg);color:var(--ink);font-family:var(--font-text);margin:0
 
 /* ---- header: title and a quote ---- */
 header{display:flex;justify-content:space-between;align-items:flex-start;gap:16px;border-bottom:2px solid var(--ink);padding-bottom:16px}
-h1{font-size:var(--fs-d);font-weight:700;margin:0;line-height:1.05;letter-spacing:-.015em;color:var(--accent)}
+h1{font-size:var(--fs-d);font-weight:700;margin:0;line-height:1.05;letter-spacing:-.015em;color:var(--accent);display:flex;align-items:center;gap:.28em}
+/* the logo: + − × ÷ in ink, the × in red pen. Same drawing as scripts/make-icons.mjs, which makes the tab and home-screen icons */
+.logo{width:.9em;height:.9em;flex:none}.logo g{stroke:currentColor}.logo .pen{stroke:var(--mark)}.logo circle{fill:currentColor}
 .quote{margin:8px 0 0;max-width:52ch}
 .quote blockquote{margin:0;font-style:italic;color:var(--muted);font-size:var(--fs-l);line-height:1.45;text-wrap:pretty}
 .quote figcaption{margin-top:4px;font-size:var(--fs-s);color:var(--faint)}
@@ -302,7 +307,7 @@ details.info h2{margin:16px 0 8px}
 <div class="wrap">
   <header>
     <div>
-      <h1>Quick Maths</h1>
+      <h1><svg class="logo" viewBox="0 0 64 64" aria-hidden="true"><g fill="none" stroke-width="6" stroke-linecap="round"><path d="M10 19H28M19 10V28M36 19H54M36 45H54"/><path class="pen" d="M12 38L26 52M26 38L12 52"/></g><circle cx="45" cy="36" r="3.5"/><circle cx="45" cy="54" r="3.5"/></svg>Quick Maths</h1>
       <figure class="quote"><blockquote id="quoteText"></blockquote><figcaption id="quoteBy"></figcaption></figure>
     </div>
     <div class="streak"><div class="days" id="streakDays" aria-hidden="true"></div><span id="streakL">no sessions yet</span></div>
