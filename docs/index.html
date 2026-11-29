@@ -134,6 +134,13 @@ input[type=text]{font-family:var(--font-text);font-size:var(--fs-xl);width:9ch;t
 .ansview .ph{border:1px dashed var(--faint);border-radius:1px}
 .ansview .caret{background:var(--accent);animation:blink 1.05s steps(1) infinite}
 .ansbox.expr:not(:focus-within) .caret{visibility:hidden}
+/* touch screens: the answer box is never focused (a phone only focuses a field the finger touched, and the
+   on-screen keyboard keeps the finger off it), so the cursor is drawn by the page, always, for every answer */
+body.touch .ansbox .caret,body.touch .ansbox.expr:not(:focus-within) .caret{visibility:visible}   /* beats the rule above */
+body.touch .ansbox:not(.expr) .ansview{display:flex;align-items:center;justify-content:center;min-width:9ch;min-height:3.2rem;
+  padding:8px 16px;font-size:var(--fs-xl);border:1.5px solid var(--ink);background:var(--surface);font-variant-numeric:tabular-nums lining-nums}
+body.touch .ansbox:not(.expr) input{position:absolute;inset:0;width:100%;height:100%;opacity:0}
+.ansview .caret.tc{display:inline-block;width:2px;height:1.1em;margin:0 1px;vertical-align:-.15em}
 .ansview .raw{font-size:var(--fs-l);color:var(--muted)}
 @keyframes blink{50%{opacity:0}}
 @media (prefers-reduced-motion:reduce){.ansview .caret{animation:none}}
@@ -1791,6 +1798,8 @@ function updateBar(){
 
 /* draw what has been typed as maths, in place, with the cursor where the next key goes */
 function updatePreview(){
+  if(cur&&!isExpr(cur)&&TOUCH){const a=$("ans"),v=a.value,c=a.selectionStart??v.length,t=(x)=>x.replace(/-/g,"−").replace(/[<&]/g,"");
+    $("ansview").innerHTML=`${t(v.slice(0,c))}<span class="caret tc"></span>${t(v.slice(c))}`;return;}
   if(!cur||!isExpr(cur))return;const a=$("ans"),view=$("ansview");
   let v=a.value,c=a.selectionStart??v.length,tail="";
   const m=cur.mode==="anti"&&v.match(/\+\s*[cC]\s*$/);   // optional constant of integration
@@ -2373,9 +2382,9 @@ function kbPress(k){const a=$("ans");if(!run||!cur)return;
   if(k==="enter"){submit();return;}
   if(a.disabled)return;
   const ex=isExpr(cur);
-  if(k==="sign"){$("sign").onclick();return;}
+  if(k==="sign"){$("sign").onclick();updatePreview();return;}
   if(k==="left"||k==="right"){const d=k==="left"?-1:1;
-    if(ex)moveCaret(a,d);else{const i=Math.max(0,Math.min(a.value.length,a.selectionStart+d));a.setSelectionRange(i,i);}return;}
+    if(ex)moveCaret(a,d);else{const i=Math.max(0,Math.min(a.value.length,a.selectionStart+d));a.setSelectionRange(i,i);updatePreview();}return;}
   if(k==="out"){stepOut(a);return;}
   if(k==="del"){if(!(ex&&exprBack(a))){const i=a.selectionStart,j=a.selectionEnd;
       if(i!==j){a.value=a.value.slice(0,i)+a.value.slice(j);a.setSelectionRange(i,i);}
