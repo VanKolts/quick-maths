@@ -59,7 +59,7 @@ body{background:var(--bg);color:var(--ink);font-family:var(--font-text);margin:0
 .wrap{--start-h:46px;max-width:720px;margin:0 auto;display:flex;flex-direction:column}   /* --start-h: Start and Focus */
 .wrap>*{min-width:0}   /* a wide table scrolls inside its box instead of widening the page */
 /* rhythm, not one gap: the header sits off the sheet, Focus hangs just under it, stats and footer are their own sections */
-.wrap>header{margin-bottom:32px}.wrap>#focusRow{margin-top:16px}.wrap>section{margin-top:48px}.wrap>footer{margin-top:48px}
+.wrap>header{margin-bottom:32px}.wrap>section{margin-top:48px}.wrap>footer{margin-top:48px}
 .num,.bar,.verdict,table{font-variant-numeric:tabular-nums lining-nums}
 .label{font-size:var(--fs-s);text-transform:uppercase;letter-spacing:.1em;color:var(--faint);font-weight:500}
 
@@ -86,6 +86,7 @@ body:not(.running) #score{display:none}   /* no 0 / 0 before a start; after one 
 .qtext{font-size:var(--fs-d);line-height:1.35;font-weight:400;text-wrap:balance;
   max-width:100%;overflow-wrap:anywhere}
 .qtext.long{font-size:var(--fs-xl)}
+.qtext .nb{white-space:nowrap}
 .qtext math,.ansview math,.verdict math{font-family:var(--font-math)}
 /* one typeface: numbers and letters inside maths are Figtree too; the math font only draws roots, brackets and operators */
 math mn,math mi,math mtext{font-family:var(--font-text)}
@@ -197,7 +198,7 @@ kbd{font-family:var(--font-text);font-size:var(--fs-s);border:1px solid var(--li
 #resNote{font-size:var(--fs-s);color:var(--muted);max-width:28ch;line-height:1.35}
 
 /* ---- full-screen while a session runs: only the card is left ---- */
-body.running header,body.running #focusRow,body.running #focusDlg,body.running #start,body.running section,body.running footer{display:none}
+body.running header,body.running #focusBtn,body.running #focusDlg,body.running #start,body.running section,body.running footer{display:none}
 body.running{padding-block:16px}
 body.running .wrap{max-width:960px}
 body.running .card{min-height:calc(100dvh - 32px)}
@@ -221,12 +222,16 @@ body.touch.running{position:fixed;inset:0;overflow:hidden;overscroll-behavior:no
   -webkit-user-select:none;user-select:none;-webkit-touch-callout:none}
 body.touch.running .wrap{max-width:none;height:100%}
 body.touch.running .card{height:100%;min-height:0;padding-top:env(safe-area-inset-top,0px)}
-body.touch.running .bar{flex:none;padding:0 6px}   /* the clock on the same left line as everything else */
+/* side margins on phones: Apple's iPhone layout margins are 16 pt, 20 pt on the wider models (414 pt and up);
+   Material's compact-width margin is 16 dp. The keyboard keeps its own 6 px edge, as the system keyboard does. */
+body.touch{--side:16px}
+@media (min-width:414px){body.touch{--side:20px}}
+body.touch.running .bar{flex:none;padding:0 var(--side)}
 body.touch.running .stage{flex:1 1 0;min-height:0;overflow-y:auto;overscroll-behavior:contain;touch-action:pan-y;
-  padding:20px 6px 12px;gap:12px}   /* 6 px: the keyboard's own edge, so question, answer and keys share one left line */
+  padding:20px var(--side) 12px;gap:12px}
 body.touch.running .stage[data-qn]::before{display:none}   /* no margin for the number: it leads the topic line instead */
 body.touch.running #cat[data-qn]::before{content:attr(data-qn) "\00a0\00a0·\00a0\00a0";color:var(--ink);font-weight:700}
-body.touch.running .stage::after{right:6px;top:20px}
+body.touch.running .stage::after{right:var(--side);top:20px}
 body.touch.running .qtext{font-size:var(--fs-d)}
 body.touch.running .qtext.long{font-size:var(--fs-xl)}
 /* Hint, Skip and Stop sit on the keyboard's own grid, over its first three columns (7, 8, 9), with the same edges,
@@ -284,7 +289,7 @@ button.primary .ants rect{x:1px;y:1px;width:calc(100% - 2px);height:calc(100% - 
 /* Focus: a square as tall as Start, in Start's colours, holding an open circle drawn with the same stroke as Start's
    letters (Figtree 800 is 0.156 em thick: 3.9 px at 25 px). Sized in em, so it scales with Start's type on phones */
 button.square{width:var(--start-h);height:var(--start-h);padding:0;display:inline-flex;align-items:center;justify-content:center;
-  border:0;border-radius:0;background:var(--start-bg);color:var(--accent);font-size:var(--fs-xl)}
+  border:2px solid var(--accent);border-radius:0;background:var(--start-bg);color:var(--accent);font-size:var(--fs-xl);flex:none}   /* a full line, the colour of Start's dashes */
 button.square svg{width:.8em;height:.8em;overflow:visible}
 button.square circle{fill:none;stroke:currentColor;stroke-width:3.9}
 button.square[aria-expanded=true]{background:var(--accent-soft)}
@@ -335,10 +340,14 @@ dialog.rv::backdrop{background:rgba(28,27,24,.45)}
   .rvpage .tipbox.sol{font-size:var(--fs-m)}}
 
 /* Focus opens in place, under its button, instead of a pop-up over the page */
-.focuspanel{margin-top:16px;padding-top:4px;border-top:1px solid var(--line)}
-.focuspanel h3{margin:16px 0 8px}
-.dlgfoot{display:flex;margin-top:16px}
-.dlgfoot .chip{font-size:var(--fs-m);padding:8px 16px}
+/* Focus: a sheet over the page, like Last practice — same paper, ink edge and dimmed page behind; the settings scroll
+   inside it if the screen is short. Done, Esc or a tap on the dimmed page closes it. */
+dialog.fx{width:min(560px,calc(100% - 32px));max-width:none;max-height:calc(100dvh - 32px);margin:auto;padding:0;
+  border:1px solid var(--ink);border-radius:0;color:var(--ink);background:var(--surface);flex-direction:column;overflow:hidden}
+dialog.fx[open]{display:flex}
+dialog.fx::backdrop{background:rgba(28,27,24,.45)}
+.fxbody{overflow-y:auto;overscroll-behavior:contain;padding:4px 24px 24px}
+.fxbody h3{margin:16px 0 8px}
 
 /* ---- stats ---- */
 section h2{margin:0 0 8px}
@@ -413,6 +422,7 @@ details.info h2{margin:16px 0 8px}
     <div class="cardctl" id="cardctl">
       <span class="fade" aria-hidden="true"><i style="opacity:0.053"></i><i style="opacity:0.105"></i><i style="opacity:0.158"></i><i style="opacity:0.211"></i><i style="opacity:0.263"></i><i style="opacity:0.316"></i><i style="opacity:0.368"></i><i style="opacity:0.421"></i><i style="opacity:0.474"></i><i style="opacity:0.526"></i><i style="opacity:0.579"></i><i style="opacity:0.632"></i><i style="opacity:0.684"></i><i style="opacity:0.737"></i><i style="opacity:0.789"></i><i style="opacity:0.842"></i><i style="opacity:0.895"></i><i style="opacity:0.947"></i></span>
       <button class="primary" id="start"><span id="startLbl">Start</span><svg class="ants" aria-hidden="true"><rect/></svg></button>
+      <button class="square" id="focusBtn" aria-expanded="false" aria-controls="focusDlg" aria-label="Focus" title="Focus"><svg viewBox="0 0 20 20" aria-hidden="true"><circle cx="10" cy="10" r="8.05"/></svg></button>
       <span id="runctl" hidden><button id="hintBtn">Hint <kbd>?</kbd></button>
         <button id="skip">Skip <kbd>Esc</kbd></button>
         <button id="stop">Stop</button></span>
@@ -433,9 +443,10 @@ details.info h2{margin:16px 0 8px}
     </div>
   </dialog>
 
-  <div id="focusRow"><button class="square" id="focusBtn" aria-expanded="false" aria-controls="focusDlg" aria-label="Focus" title="Focus"><svg viewBox="0 0 20 20" aria-hidden="true"><circle cx="10" cy="10" r="8.05"/></svg></button></div>
 
-  <div class="focuspanel" id="focusDlg" hidden>
+  <dialog class="fx" id="focusDlg" aria-labelledby="fxTitle">
+    <div class="rvbar"><h2 id="fxTitle">Focus</h2><button id="focusDone">Done</button></div>
+    <div class="fxbody">
     <h3 class="label">Topics</h3>
     <div class="chips" id="chips"></div>
     <h3 class="label">Levels</h3>
@@ -445,8 +456,8 @@ details.info h2{margin:16px 0 8px}
     <div class="chips" id="lenChips"></div>
     <h3 class="label">Sound</h3>
     <div class="chips" id="soundChips"></div>
-    <div class="dlgfoot"><button class="chip" id="focusDone">Done</button></div>
-  </div>
+    </div>
+  </dialog>
 
   <section>
     <h2 class="label">Per-operation</h2>
@@ -1765,7 +1776,7 @@ function show(q,tag,why){
   if(run){cur.log={q:cur.q,name:GEN[cur.cat].name,lv:cur.lv,review:run.phase==="review",why:why||"",s:cur.s,
     ans:answerML(cur),expr:isExpr(cur),tries:[],res:null,hinted:false};run.log.push(cur.log);}
   $("cat").textContent=tag;
-  const el=$("q");el.innerHTML=cur.q;
+  const el=$("q");el.innerHTML=cur.q.replace(/(<math[^>]*>[\s\S]*?<\/math>)([.,;:?])/g,'<span class="nb">$1$2</span>');   // a full stop never starts a line
   el.classList.toggle("long",el.textContent.replace(/\s+/g," ").length>34);
   fixRadicals(el);
   $("hint").textContent=cur.hint||"";$("hint").hidden=!cur.hint;
@@ -2257,8 +2268,11 @@ try{const f=JSON.parse(localStorage.getItem("qm-focus")||"null");
     lvFilter=new Set((f.levels||[]).filter((l)=>[1,2,3].includes(l)));
     if(LENGTHS.includes(f.min))runMin=f.min;sound=f.sound===true;}}catch(e){}
 renderChips(); renderStats(); renderStreak();
-function setFocusOpen(open){$("focusDlg").hidden=!open;$("focusBtn").setAttribute("aria-expanded",open);}
-$("focusBtn").onclick=()=>setFocusOpen($("focusDlg").hidden);
+function setFocusOpen(open){const d=$("focusDlg");if(open&&!d.open)d.showModal();else if(!open&&d.open)d.close();
+  $("focusBtn").setAttribute("aria-expanded",open);}
+$("focusBtn").onclick=()=>setFocusOpen(!$("focusDlg").open);
+$("focusDlg").addEventListener("close",()=>$("focusBtn").setAttribute("aria-expanded",false));   // Esc closes it too
+$("focusDlg").addEventListener("click",(e)=>{if(e.target===e.currentTarget)setFocusOpen(false);});   // a tap on the dimmed page
 $("reviewBtn").onclick=openReview;
 $("exportBtn").onclick=exportSession;
 $("rvClose").onclick=()=>$("rvDlg").close();
@@ -2421,7 +2435,7 @@ function kbPress(k){const a=$("ans");if(!run||!cur)return;
   if(ex){structure(a,k);repair(a);snapCaret(a);}
   updatePreview();}
 document.addEventListener("keydown",e=>{
-  if(!run&&(e.key==="Enter")&&document.activeElement!==$("ans")&&!["SELECT","BUTTON","SUMMARY","DIALOG"].includes(e.target.tagName)&&$("focusDlg").hidden&&!$("rvDlg").open){e.preventDefault();start();}
+  if(!run&&(e.key==="Enter")&&document.activeElement!==$("ans")&&!["SELECT","BUTTON","SUMMARY","DIALOG"].includes(e.target.tagName)&&!$("focusDlg").open&&!$("rvDlg").open){e.preventDefault();start();}
 });
 
 (async()=>{
