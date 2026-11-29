@@ -18,10 +18,12 @@
   --pen-blend:multiply;   /* red pen marks sink into the paper like ink */
   --grid:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='24' height='24'%3E%3Cpath d='M0 .5H24M.5 0V24' fill='none' stroke='rgba(70,58,36,.085)'/%3E%3C/svg%3E");   /* the faint squares: one 24 px tile, no gradient */
   --font-text:"Figtree",system-ui,sans-serif;
-  /* type: a major-third scale from 16 px (×1.25 each step) — 12.8 · 16 · 20 · 25 · 31 · 39 · 49 px; --fs-s is the
-     12.8 step too, kept as a name for small interface text. Spacing: multiples of 8 px, and the squares are 24 px */
-  --fs-xs:.8rem; --fs-s:.8rem; --fs-m:1rem; --fs-l:1.25rem; --fs-xl:1.5625rem;
-  --fs-d:clamp(1.953rem,7vw,3.052rem); --fs-ds:clamp(1.563rem,5vw,2.441rem);
+  /* type: five sizes, no others. Steps of a major-third scale (×1.25) from 16 px:
+       s 12.8 labels and notes · m 16 text · l 20 the clock, review answers · xl 25 controls, answers, long questions ·
+       d 31–49 the title and the question. Three weights: 400 text, 500 labels, 700 emphasis (800 only on Start).
+     Two typefaces: Figtree for everything, the maths face only for operators and brackets.
+     Spacing: multiples of 8 px, and the squares are 24 px */
+  --fs-s:.8rem; --fs-m:1rem; --fs-l:1.25rem; --fs-xl:1.5625rem; --fs-d:clamp(1.953rem,7vw,3.052rem);
   --font-math:"Noto Sans Math","STIX Two Math","Cambria Math",math;
 }
 @media (prefers-color-scheme:dark){:root:not([data-theme="light"]){
@@ -45,16 +47,13 @@ body{background:var(--bg);color:var(--ink);font-family:var(--font-text);margin:0
 /* rhythm, not one gap: the header sits off the sheet, Focus hangs just under it, stats and footer are their own sections */
 .wrap>header{margin-bottom:32px}.wrap>#focusRow{margin-top:16px}.wrap>section{margin-top:48px}.wrap>footer{margin-top:48px}
 .num,.bar,.verdict,table{font-variant-numeric:tabular-nums lining-nums}
-.label{font-size:var(--fs-xs);text-transform:uppercase;letter-spacing:.1em;color:var(--faint);font-weight:500}
+.label{font-size:var(--fs-s);text-transform:uppercase;letter-spacing:.1em;color:var(--faint);font-weight:500}
 
-/* ---- header: title and a quote ---- */
-header{display:flex;justify-content:space-between;align-items:flex-start;gap:16px;border-bottom:2px solid var(--ink);padding-bottom:16px}
+/* ---- header: title on the left, streak on the right ---- */
+header{display:flex;justify-content:space-between;align-items:center;gap:16px;border-bottom:2px solid var(--ink);padding-bottom:16px}
 h1{font-size:var(--fs-d);font-weight:700;margin:0;line-height:1.05;letter-spacing:-.015em;color:var(--accent);display:flex;align-items:center;gap:.28em}
 /* the logo: + − × ÷ in ink, the × in red pen. Same drawing as scripts/make-icons.mjs, which makes the tab and home-screen icons */
 .logo{width:.9em;height:.9em;flex:none}.logo g{stroke:currentColor}.logo .pen{stroke:var(--mark)}.logo circle{fill:currentColor}
-.quote{margin:8px 0 0;max-width:52ch}
-.quote blockquote{margin:0;font-style:italic;color:var(--muted);font-size:var(--fs-l);line-height:1.45;text-wrap:pretty}
-.quote figcaption{margin-top:4px;font-size:var(--fs-s);color:var(--faint)}
 .streak{font-size:var(--fs-s);color:var(--muted);text-align:right;flex:none}
 .streak .days{display:grid;grid-template-columns:repeat(14,8px);gap:4px;justify-content:end;margin:8px 0}
 .streak .days i{width:8px;height:8px;border:1px solid var(--line)}
@@ -72,7 +71,7 @@ body:not(.running) #score{display:none}   /* no 0 / 0 before a start; after one 
 #qn{display:none}   /* the number sits in the margin instead */
 .stage{flex:1;display:flex;flex-direction:column;align-items:center;justify-content:center;
   gap:16px;padding:24px 16px;text-align:center}
-.qtext{font-size:var(--fs-ds);line-height:1.35;font-weight:400;text-wrap:balance;
+.qtext{font-size:var(--fs-d);line-height:1.35;font-weight:400;text-wrap:balance;
   max-width:100%;overflow-wrap:anywhere}
 .qtext.long{font-size:var(--fs-xl)}
 .qtext math,.ansview math,.verdict math{font-family:var(--font-math)}
@@ -96,11 +95,10 @@ math msup>:nth-child(2) mfrac{font-size:1.3em}   /* x to the ½: a fraction in a
 .sol .sl{display:grid;grid-template-columns:minmax(9rem,15rem) 1fr;gap:4px 16px;align-items:center;padding:8px 0;border-top:1px solid var(--line)}
 .sol .sl:first-child{border-top:0}
 .sol .sll{font-size:var(--fs-m);line-height:1.35;color:var(--muted)}
-.sol .slm{line-height:1.8;overflow-x:auto;overflow-y:hidden;padding-block:.1em}.sol .slm math{font-size:1.15em}
-.sol.full .sl:last-child .sll{color:var(--mark);font-weight:600}   /* the answer line */
+.sol .slm{line-height:1.8;overflow-x:auto;overflow-y:hidden;padding-block:.1em}
+.sol.full .sl:last-child .sll{color:var(--mark);font-weight:700}   /* the answer line */
 @media (max-width:560px){.sol .sl{grid-template-columns:1fr}}
 .tipbox .step{margin:8px 0;line-height:1.7}
-.tipbox .step math{font-size:1.15em}
 .tipbox.worked .label{color:var(--ink)}   /* two inks only: black, and red for marking */
 .tipbox math{font-family:var(--font-math)}
 .ansrow{display:flex;gap:8px;align-items:center;flex-wrap:wrap;justify-content:center}
@@ -122,15 +120,16 @@ input[type=text]{font-family:var(--font-text);font-size:var(--fs-xl);width:9ch;t
 .ansview .ph{border:1px dashed var(--faint);border-radius:1px}
 .ansview .caret{background:var(--accent);animation:blink 1.05s steps(1) infinite}
 .ansbox.expr:not(:focus-within) .caret{visibility:hidden}
-.ansview .raw{font-size:.8em;color:var(--muted)}
+.ansview .raw{font-size:var(--fs-l);color:var(--muted)}
 @keyframes blink{50%{opacity:0}}
 @media (prefers-reduced-motion:reduce){.ansview .caret{animation:none}}
 input[type=text]:focus-visible{outline:2px solid var(--accent);outline-offset:1px}
 .keys{font-size:var(--fs-s);color:var(--faint)}
-kbd{font-family:var(--font-text);font-size:.8em;border:1px solid var(--line);border-bottom-width:2px;border-radius:2px;
+code{font-family:var(--font-text);font-size:inherit;background:var(--sunk);padding:0 .25em}   /* typed examples: Figtree too, no third typeface */
+kbd{font-family:var(--font-text);font-size:var(--fs-s);border:1px solid var(--line);border-bottom-width:2px;border-radius:2px;
   padding:0 .35em;background:var(--surface);color:var(--muted)}
 .tags{display:flex;gap:8px;flex-wrap:wrap;justify-content:center}
-.tag{font-size:var(--fs-xs);letter-spacing:.1em;text-transform:uppercase;font-weight:600;color:var(--muted)}
+.tag{font-size:var(--fs-s);letter-spacing:.1em;text-transform:uppercase;font-weight:700;color:var(--muted)}
 .tags .tag+.tag::before{content:"·";margin-right:8px;color:var(--faint)}
 .tag.retry{color:var(--mark)}
 .verdict{font-size:var(--fs-m);min-height:1.5em;text-wrap:balance;font-style:italic}
@@ -164,7 +163,7 @@ kbd{font-family:var(--font-text);font-size:.8em;border:1px solid var(--line);bor
 #reviewBtn:hover,#exportBtn:hover{background:var(--sunk)}
 #exportBtn{border-color:var(--muted)}   /* third of the row: same shape, a quieter edge */
 @media (max-width:560px){
-  header{flex-direction:column;gap:8px}.streak{text-align:left}.streak .days{justify-content:start}   /* the streak under the quote */
+  header{flex-direction:column;gap:8px}.streak{text-align:left}.streak .days{justify-content:start}   /* the streak under the title */
   button.primary,#reviewBtn,#exportBtn{font-size:var(--fs-l);padding:8px 16px}}   /* Again and Last practice stay side by side */
 .cardctl .score{font-size:var(--fs-l);font-weight:700;font-variant-numeric:tabular-nums lining-nums}
 #resScore{font-size:var(--fs-xl);font-weight:700;color:var(--mark);font-variant-numeric:tabular-nums lining-nums}
@@ -176,14 +175,14 @@ body.running{padding-block:16px}
 body.running .wrap{max-width:960px}
 body.running .card{min-height:calc(100dvh - 32px)}
 body.running .qtext{font-size:var(--fs-d)}
-body.running .qtext.long{font-size:var(--fs-ds)}
+body.running .qtext.long{font-size:var(--fs-xl)}
 /* question number in the left margin, the mark on the right, question and answer box set left */
 .stage[data-qn]::before{content:attr(data-qn);position:absolute;left:24px;top:48px;font-weight:700;font-size:var(--fs-xl);line-height:1;color:var(--ink)}
 body.running .stage{position:relative;align-items:flex-start;justify-content:flex-start;text-align:left;gap:16px;padding:48px 72px 48px}
 body.running .stage::after{content:"[1]";position:absolute;right:24px;top:48px;font-size:var(--fs-m);line-height:1;color:var(--muted)}
 body.running .tags,body.running .ansrow{justify-content:flex-start}
 body.running .ansbox::before{content:"Answer";display:block;text-align:left;margin-bottom:4px;
-  font-size:var(--fs-xs);letter-spacing:.12em;text-transform:uppercase;color:var(--faint)}
+  font-size:var(--fs-s);letter-spacing:.12em;text-transform:uppercase;color:var(--faint)}
 body.running .ansbox.expr input{top:auto;height:calc(100% - 1.4rem)}
 @media (max-width:560px){body.running .stage{padding:48px 16px 32px 48px}.stage[data-qn]::before{left:16px}
   body.running .stage::after{right:16px;top:16px}}
@@ -207,7 +206,7 @@ button.primary:hover{background:var(--accent-soft)}
 .chips{display:flex;gap:8px;flex-wrap:wrap}
 .chip{font-size:var(--fs-s);padding:4px 12px;border:1px solid var(--line);
   border-radius:4px;background:transparent;color:var(--muted);cursor:pointer;min-height:24px}
-.chip[aria-pressed=true]{background:var(--ink);border-color:var(--ink);color:var(--surface);font-weight:600}
+.chip[aria-pressed=true]{background:var(--ink);border-color:var(--ink);color:var(--surface);font-weight:700}
 .focusbtn{background:transparent;border-color:var(--line);color:var(--muted);font-weight:500}
 .focusbtn:hover{border-color:var(--accent);color:var(--accent)}
 /* Review: the session's questions on a near-full-screen sheet — the list down the left, one question and its
@@ -235,12 +234,12 @@ dialog.rv::backdrop{background:rgba(28,27,24,.45)}
 .rvlist .mk svg.pen{margin:0}
 .rvpage{overflow-y:auto;padding:32px 48px 48px 96px;position:relative}
 .rvpage .rvn{position:absolute;left:32px;top:40px;font-weight:700;font-size:var(--fs-xl);line-height:1}
-.rvpage .meta{font-size:var(--fs-xs);letter-spacing:.1em;text-transform:uppercase;color:var(--muted);margin:0 0 8px}
+.rvpage .meta{font-size:var(--fs-s);letter-spacing:.1em;text-transform:uppercase;color:var(--muted);margin:0 0 8px}
 .rvpage .meta .mk{text-transform:none;letter-spacing:0;font-size:var(--fs-m);margin-left:8px}
 .rvpage .rq{font-size:var(--fs-d);line-height:1.3;margin:0 0 24px;overflow-x:auto;overflow-y:hidden}
-.rvpage .rq.long{font-size:var(--fs-ds)}
+.rvpage .rq.long{font-size:var(--fs-xl)}
 .rvpage .yours{display:grid;grid-template-columns:auto 1fr;gap:8px 16px;margin:0 0 24px;font-size:var(--fs-l)}
-.rvpage .yours dt{font-size:var(--fs-xs);letter-spacing:.1em;text-transform:uppercase;color:var(--muted);align-self:center}
+.rvpage .yours dt{font-size:var(--fs-s);letter-spacing:.1em;text-transform:uppercase;color:var(--muted);align-self:center}
 .rvpage .yours dd{margin:0}
 .rvpage .tipbox.sol{max-width:52rem;font-size:var(--fs-l)}
 .rvnav{display:flex;gap:16px;margin-top:32px}
@@ -277,7 +276,7 @@ td.few{color:var(--faint)}
 .lvup{color:var(--mark);margin-left:.5em}
 .weak td.name::after{content:" ← slowest";color:var(--mark);font-style:italic}
 .legend{font-size:var(--fs-m);color:var(--muted);margin:8px 0 0;line-height:1.5}
-.legend dt{font-weight:600;color:var(--ink);float:left;clear:left;width:5.6em}
+.legend dt{font-weight:700;color:var(--ink);float:left;clear:left;width:5.6em}
 .legend dd{margin:0 0 4px 5.6em;max-width:68ch}
 .empty{padding:0;color:var(--muted);font-size:var(--fs-m);text-align:left;white-space:normal;text-wrap:pretty;font-style:italic}
 .boxed{}
@@ -301,7 +300,6 @@ details.info h2{margin:16px 0 8px}
   <header>
     <div>
       <h1><svg class="logo" viewBox="0 0 64 64" aria-hidden="true"><g fill="none" stroke-width="6" stroke-linecap="round"><path d="M10 19H28M19 10V28M36 19H54M36 45H54"/><path class="pen" d="M12 38L26 52M26 38L12 52"/></g><circle cx="45" cy="36" r="3.5"/><circle cx="45" cy="54" r="3.5"/></svg>Quick Maths</h1>
-      <figure class="quote"><blockquote id="quoteText"></blockquote><figcaption id="quoteBy"></figcaption></figure>
     </div>
     <div class="streak"><div class="days" id="streakDays" aria-hidden="true"></div><span id="streakL">no sessions yet</span></div>
   </header>
@@ -1664,38 +1662,6 @@ function slipCheck(q,a,g,cat){
 }
 /*GEN-END*/
 
-/* ---------- quotes: one picked at random per visit. "(attributed)" marks the ones known only by report ---------- */
-const QUOTES=[
- ["Pure mathematics is, in its way, the poetry of logical ideas.","Albert Einstein, on Emmy Noether"],
- ["The essence of mathematics lies in its freedom.","Georg Cantor"],
- ["In mathematics the art of proposing a question must be held of higher value than solving it.","Georg Cantor"],
- ["Mathematics is the art of giving the same name to different things.","Henri Poincaré"],
- ["Beauty is the first test: there is no permanent place in the world for ugly mathematics.","G. H. Hardy"],
- ["A mathematician, like a painter or a poet, is a maker of patterns.","G. H. Hardy"],
- ["We must know. We will know.","David Hilbert"],
- ["No one shall expel us from the paradise that Cantor has created.","David Hilbert"],
- ["Mathematics knows no races or geographic boundaries; for mathematics, the cultural world is one country.","David Hilbert"],
- ["If you cannot solve the proposed problem, try to solve first some related problem.","George Pólya"],
- ["Mathematics is not about numbers, equations, computations, or algorithms: it is about understanding.","William Thurston"],
- ["It is not knowledge, but the act of learning, not possession but the act of getting there, which grants the greatest enjoyment.","Carl Friedrich Gauss"],
- ["Mathematics is the queen of the sciences.","Carl Friedrich Gauss (attributed)"],
- ["Do not worry about your difficulties in mathematics. I can assure you mine are still greater.","Albert Einstein"],
- ["Mathematics is the music of reason.","James Joseph Sylvester"],
- ["Read Euler, read Euler, he is the master of us all.","Pierre-Simon Laplace (attributed)"],
- ["The only way to learn mathematics is to do mathematics.","Paul Halmos"],
- ["Invert, always invert.","Carl Jacobi"],
- ["The shortest path between two truths in the real domain passes through the complex domain.","Jacques Hadamard"],
- ["Mathematics, rightly viewed, possesses not only truth, but supreme beauty.","Bertrand Russell"],
- ["There is no royal road to geometry.","Euclid (attributed)"],
- ["God made the integers; all else is the work of man.","Leopold Kronecker (attributed)"],
- ["A mathematician is a device for turning coffee into theorems.","Alfréd Rényi"],
- ["Young man, in mathematics you don’t understand things. You just get used to them.","John von Neumann (attributed)"],
- ["The value of a problem is not so much coming up with the answer as in the ideas and attempted ideas it forces on the would-be solver.","I. N. Herstein"],
- ["It is impossible to be a mathematician without being a poet in soul.","Sofia Kovalevskaya"],
- ["The beauty of mathematics only shows itself to more patient followers.","Maryam Mirzakhani"],
- ["An equation for me has no meaning unless it expresses a thought of God.","Srinivasa Ramanujan (attributed)"],
-];
-
 /* ---------- state ---------- */
 const BLANK=()=>({lv:1,best:1,seen:0,right:0,times:[],recent:[],last:null});
 let S={cats:Object.fromEntries(CATS.map(c=>[c,BLANK()])),sessions:[],streak:{last:null,count:0},total:0};
@@ -2202,7 +2168,6 @@ async function save(){
 }
 
 /* ---------- boot ---------- */
-{const [t,by]=pick(QUOTES);$("quoteText").textContent=`“${t}”`;$("quoteBy").textContent=`— ${by}`;}
 document.fonts.ready.then(()=>{fixRadicals($("q"));fixRadicals($("ansview"));});
 try{const f=JSON.parse(localStorage.getItem("qm-focus")||"null");
   if(f){const cs=(f.cats||[]).filter((c)=>CATS.includes(c));if(cs.length)focus=new Set(cs);
