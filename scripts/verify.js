@@ -6,6 +6,9 @@
 "use strict";
 const fs=require("fs"),path=require("path");
 const src=fs.readFileSync(process.argv[2]||path.join(__dirname,"..","drill.html"),"utf8");
+// the whole page's script must parse: a syntax error anywhere outside GEN breaks the page but not the checks below
+[...src.matchAll(/<script>([\s\S]*?)<\/script>/g)].forEach((m,i)=>{try{new Function(m[1]);}
+  catch(e){console.log(`page script ${i} does not parse: ${e.message}`);process.exitCode=1;}});
 const block=src.slice(src.indexOf("/*GEN-START*/"),src.indexOf("/*GEN-END*/"));
 const mod={};new Function("module",block+"\nmodule.exports={GEN,CATS,TIPMAP,TIPS,checkExpr};")(mod);
 const {GEN,CATS,TIPMAP,TIPS,checkExpr}=mod.exports;

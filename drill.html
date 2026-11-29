@@ -15,6 +15,7 @@
   --accent:#1C1B18; --accent-soft:#ECE6D7; --on-accent:#FCFAF4;
   --start-bg:#F2ECDD;   /* fill of the Start button */
   --flash:#D9A23A; --on-flash:#1C1B18;   /* Enter on the phone keyboard */
+  --scrim:rgba(28,27,24,.45);   /* the page behind Last practice and Settings */
   --ok:#1F6B45; --bad:#B3261E; --bad-soft:#F6E3DC; --mark:#B02218;
   --pen-blend:multiply;   /* red pen marks sink into the paper like ink */
   --grid:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='24' height='24'%3E%3Cpath d='M0 .5H24M.5 0V24' fill='none' stroke='rgba(70,58,36,.085)'/%3E%3C/svg%3E");   /* the faint squares: one 24 px tile, no gradient */
@@ -30,13 +31,13 @@
 @media (prefers-color-scheme:dark){:root:not([data-theme="light"]){
   --bg:#171613; --surface:#22201C; --sunk:#1B1A17;   /* the same paper at night */
   --ink:#ECE7DC; --muted:#BDB5A6; --faint:#A39B8C; --line:#3A362F;
-  --accent:#ECE7DC; --accent-soft:#2E2B25; --on-accent:#171613; --start-bg:#2A2722; --flash:#E2B457;
+  --accent:#ECE7DC; --accent-soft:#2E2B25; --on-accent:#171613; --start-bg:#2A2722; --flash:#E2B457; --scrim:rgba(0,0,0,.62);
   --ok:#7CC49A; --bad:#EE8B7E; --bad-soft:#3A2622; --mark:#EE8B7E; --grid:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='24' height='24'%3E%3Cpath d='M0 .5H24M.5 0V24' fill='none' stroke='rgba(236,231,220,.06)'/%3E%3C/svg%3E"); --pen-blend:screen; color-scheme:dark;
 }}
 :root[data-theme="dark"]{
   --bg:#171613; --surface:#22201C; --sunk:#1B1A17;   /* the same paper at night */
   --ink:#ECE7DC; --muted:#BDB5A6; --faint:#A39B8C; --line:#3A362F;
-  --accent:#ECE7DC; --accent-soft:#2E2B25; --on-accent:#171613; --start-bg:#2A2722; --flash:#E2B457;
+  --accent:#ECE7DC; --accent-soft:#2E2B25; --on-accent:#171613; --start-bg:#2A2722; --flash:#E2B457; --scrim:rgba(0,0,0,.62);
   --ok:#7CC49A; --bad:#EE8B7E; --bad-soft:#3A2622; --mark:#EE8B7E; --grid:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='24' height='24'%3E%3Cpath d='M0 .5H24M.5 0V24' fill='none' stroke='rgba(236,231,220,.06)'/%3E%3C/svg%3E"); --pen-blend:screen; color-scheme:dark;
 }
 *{box-sizing:border-box}
@@ -126,6 +127,7 @@ body.touch .ansbox .caret,body.touch .ansbox.expr:not(:focus-within) .caret{visi
 body.touch .ansbox:not(.expr) .ansview{display:flex;align-items:center;justify-content:center;min-width:9ch;min-height:3.2rem;
   padding:8px 16px;font-size:var(--fs-xl);border:1.5px solid var(--ink);background:var(--surface);font-variant-numeric:tabular-nums lining-nums}
 body.touch .ansbox:not(.expr) input{position:absolute;inset:0;width:100%;height:100%;opacity:0}
+body.touch .ansbox.expr:focus-within .ansview{outline:none}
 .ansview .caret.tc{display:inline-block;width:2px;height:1.1em;margin:0 1px;vertical-align:-.15em}
 /* phones: the answer box is its full size before anything is typed, so it never grows while you type. The width of
    the sheet beside the question number; tall enough for one line of digits, or (for expressions) for a root over a
@@ -163,7 +165,7 @@ kbd{font-family:var(--font-text);font-size:var(--fs-s);border:1px solid var(--li
 /* the foot of the sheet: the squares fade out over three rows into a plain band holding the controls — Start; or
    Hint · Skip · Stop and the score; or Again, Last practice and the result. The fade is 18 flat bands of the paper
    colour, each a little more solid (no gradient), and sits under the writing, so only the squares fade. */
-.cardctl{--pad:16px;position:relative;display:flex;flex-wrap:wrap;align-items:stretch;gap:var(--pad);padding:var(--pad);
+.cardctl{--pad:16px;position:relative;display:flex;flex-wrap:wrap;align-items:stretch;gap:var(--pad);padding:var(--pad) 24px;   /* 24: the clock's edge */
   align-self:stretch;background:var(--surface)}
 .cardctl .fade{position:absolute;left:0;right:0;bottom:100%;height:72px;display:flex;flex-direction:column;pointer-events:none}
 .cardctl .fade i{flex:1;background:var(--surface)}
@@ -177,6 +179,9 @@ kbd{font-family:var(--font-text);font-size:var(--fs-s);border:1px solid var(--li
 @media (hover:hover){#reviewBtn:hover,#exportBtn:hover{background:var(--sunk)}}
 #exportBtn{border-color:var(--muted)}   /* third of the row: same shape, a quieter edge */
 @media (max-width:560px){
+  /* the stats fit a phone: tighter cells, and Seen and Last 20 (a count and a sparkline) give way to level, accuracy and median */
+  .tblwrap th,.tblwrap td{padding:8px 6px}.tblwrap th.label{letter-spacing:.04em}
+  .tblwrap th:nth-child(3),.tblwrap td:nth-child(3),.tblwrap th:nth-child(6),.tblwrap td:nth-child(6){display:none}
   header{flex-direction:column;align-items:flex-start;gap:12px}.streak{text-align:left}.streak .days{justify-content:start}   /* the streak under the title */
   button.primary,#reviewBtn,#exportBtn{font-size:var(--fs-l);padding:0 16px}
   /* phones: Again fills its row beside the gear; Last practice and Export split the next row in two */
@@ -291,7 +296,7 @@ dialog.rv{position:fixed;inset:16px;width:auto;height:auto;max-width:none;max-he
   border:1px solid var(--ink);border-radius:0;color:var(--ink);background-color:var(--surface);background-image:var(--grid);
   background-position:-1px -1px;flex-direction:column;overflow:hidden}
 dialog.rv[open]{display:flex}
-dialog.rv::backdrop{background:rgba(28,27,24,.45)}
+dialog.rv::backdrop{background:var(--scrim)}
 .rvbar{display:flex;align-items:baseline;gap:16px;padding:16px 24px;border-bottom:1px solid var(--ink);background:var(--surface)}
 .rvbar h2{margin:0;font-size:var(--fs-l);font-weight:700}
 .rvcount{color:var(--muted);font-size:var(--fs-s)}
@@ -336,7 +341,7 @@ dialog.rv::backdrop{background:rgba(28,27,24,.45)}
 dialog.fx{width:min(560px,calc(100% - 32px));max-width:none;max-height:calc(100dvh - 32px);margin:auto;padding:0;
   border:1px solid var(--ink);border-radius:0;color:var(--ink);background:var(--surface);flex-direction:column;overflow:hidden}
 dialog.fx[open]{display:flex}
-dialog.fx::backdrop{background:rgba(28,27,24,.45)}
+dialog.fx::backdrop{background:var(--scrim)}
 .fxbody{overflow-y:auto;overscroll-behavior:contain;padding:4px 24px 24px}
 .fxbody h3{margin:16px 0 8px}
 
@@ -1764,6 +1769,7 @@ const answerML=(q)=>isExpr(q)?M(exprML(parseAns(q.e))):M(q.a);
 
 function show(q,tag,why){
   cur={...q,tries:q.tries||0,revealed:false,hinted:false};
+  if(run)$("ansrow").hidden=false;   // a revealed answer hid it
   if(run){cur.log={q:cur.q,name:GEN[cur.cat].name,lv:cur.lv,review:run.phase==="review",why:why||"",s:cur.s,
     ans:answerML(cur),expr:isExpr(cur),tries:[],res:null,hinted:false};run.log.push(cur.log);}
   $("cat").textContent=tag;
@@ -1924,7 +1930,9 @@ function sayMiss(text){const c=cur&&cur.log&&cur.log.chk;
   if(c)say("","bad",`${escH(text)}<span class="chk"> · ${escH(c.nudge)}</span>`);else say(text,"bad");}
 function reveal(){cur.revealed=true;setSecond(false);showSol(true);if(cur.log)cur.log.res="shown";
   const c=cur.log&&cur.log.chk;
-  say("","bad",`The answer is ${answerML(cur)} — press Enter to continue${c?`<span class="chkd">${escH(c.detail)}</span>`:""}`);$("ans").value="";updatePreview();$("ans").focus();}
+  say("","bad",`The answer is ${answerML(cur)} — press Enter to continue${c?`<span class="chkd">${escH(c.detail)}</span>`:""}`);
+  $("ans").value="";updatePreview();$("ans").focus();
+  if(TOUCH){$("ansrow").hidden=true;$("verdict").scrollIntoView({block:"nearest"});}}   // phones: the solution is long, so the box goes and "press Enter" shows
 
 function skip(){
   if(!run||!cur||run.closing)return;
