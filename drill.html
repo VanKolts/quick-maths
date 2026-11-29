@@ -129,7 +129,7 @@ body.touch .ansbox:not(.expr) input{position:absolute;inset:0;width:100%;height:
 /* phones: the answer box is its full size before anything is typed, so it never grows while you type. The width of
    the sheet beside the question number; tall enough for one line of digits, or (for expressions) for a root over a
    fraction. Anything bigger scrolls inside the box. */
-body.touch.running .ansrow{align-self:stretch;justify-content:flex-start;flex-wrap:nowrap}
+body.touch.running .ansrow{align-self:stretch;justify-content:flex-start;flex-wrap:nowrap;margin-top:16px}   /* a little air under the question */
 body.touch.running .ansbox{flex:1;min-width:0}
 body.touch.running .ansbox .ansview{width:100%;min-width:0;max-width:none;height:60px;min-height:0;overflow-x:auto;overflow-y:hidden}
 body.touch.running .ansbox.expr .ansview{height:88px;overflow-y:auto}
