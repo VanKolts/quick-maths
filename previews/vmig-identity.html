@@ -64,7 +64,16 @@ width:.165em;height:.165em;border-radius:50%;background:currentColor;transform-o
 @media (prefers-reduced-motion:reduce){.wm .v.draw path{animation:none;stroke-dashoffset:0}}
 
 .hero{gap:16px;padding-top:16px}
-.wm.big{font-size:clamp(5rem,17vw,10.5rem)}
+.lockrow{display:flex;align-items:center;gap:clamp(16px,4vw,40px);flex-wrap:wrap}
+.face{color:var(--ink);overflow:visible}
+.face.big{width:clamp(140px,26vw,230px);height:auto;aspect-ratio:1}
+.face.big .eye{transform-box:fill-box;transform-origin:50% 50%;animation:wink 2.8s .9s 1 both}
+.face.big:hover .eye{animation:wink .9s 1}
+@keyframes wink{0%,8%,100%{transform:scaleY(1)}4%{transform:scaleY(.12)}}
+@media (prefers-reduced-motion:reduce){.face.big .eye,.face.big:hover .eye{animation:none}}
+.anatomy{display:grid;grid-template-columns:minmax(0,320px) minmax(0,1fr);gap:32px;align-items:center}
+.anatomy svg{width:100%;height:auto;max-width:320px}
+.wm.big{font-size:clamp(4rem,12vw,7.5rem)}
 .tagline{font-size:var(--l);color:var(--graphite);max-width:46ch}
 .story{display:grid;grid-template-columns:repeat(auto-fit,minmax(230px,1fr));gap:24px}
 .story div{display:flex;flex-direction:column;gap:6px}
@@ -106,8 +115,10 @@ width:.165em;height:.165em;border-radius:50%;background:currentColor;transform-o
 .tile svg{width:70%;height:70%;overflow:visible}
 .tile.day{background:var(--tile-day);color:var(--tile-day-pen);box-shadow:inset 0 0 0 1px var(--line)}
 .tile.night{background:var(--tile-night);color:var(--tile-night-pen)}
-.tile .ink{fill:var(--tile-day-ink)}
-.tile.night .ink{fill:var(--tile-night-ink)}
+.tile.face-tile{padding:14px}.tile.face-tile svg{width:100%;height:100%}
+.tile.day.face-tile{color:var(--tile-day-ink);--pen:var(--tile-day-pen)}
+.tile.night.face-tile{color:var(--tile-night-ink);--pen:var(--tile-night-pen)}
+.tab .tabface{color:var(--ink)}
 .tab{display:flex;align-items:center;gap:8px;background:var(--sunk);border:1px solid var(--line);border-bottom:0;border-radius:8px 8px 0 0;padding:6px 12px;font-size:var(--s)}
 .tab svg{width:16px;height:16px;color:var(--pen);overflow:visible}
 .mark path{fill:none;stroke:currentColor;stroke-linecap:round;stroke-linejoin:round}
@@ -145,7 +156,7 @@ width:.165em;height:.165em;border-radius:50%;background:currentColor;transform-o
 @media (max-width:720px){
   section{grid-template-columns:minmax(0,1fr);gap:16px;padding:32px 20px}
   .margin{padding-left:0}
-  .construct{grid-template-columns:minmax(0,1fr)}
+  .construct,.anatomy{grid-template-columns:minmax(0,1fr)}
   .rules li,.typerow{grid-template-columns:minmax(0,1fr);gap:2px}
   .mstage{padding:28px 16px 28px 52px}.qn{left:16px}.mk{right:16px}
 }
@@ -153,6 +164,25 @@ width:.165em;height:.165em;border-radius:50%;background:currentColor;transform-o
 
 <svg width="0" height="0" style="position:absolute" aria-hidden="true">
   <!-- the v: a red-pen tick drawn as a letter. Short arm from 0.32 em, vertex on the baseline, long arm up to 0.66 em -->
+  <!-- the face: Ivan's sketch (2026-11-29). v the closed eye (red pen), g the open eye, i the nose, m the mouth, wavy brows -->
+  <symbol id="face" viewBox="0 0 200 200"><g fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round">
+    <path class="brow" stroke-width="7" d="M22 34 C26 24 31 24 35 34 C39 24 44 24 48 34 C52 24 57 24 61 34 C65 24 70 24 74 34 C78 24 83 24 87 34"/>
+    <path class="brow" stroke-width="7" d="M115 34 C119 24 124 24 128 34 C132 24 137 24 141 34 C145 24 150 24 154 34 C158 24 163 24 167 34 C171 24 176 24 180 34"/>
+    <path class="lid" style="stroke:var(--pen)" stroke-width="12" d="M24 58 C34 78 44 86 56 86 C70 86 80 78 88 58"/>
+    <g class="eye"><circle cx="148" cy="66" r="18" stroke-width="10"/><circle class="pupil" cx="155" cy="60" r="10" fill="currentColor" stroke="none"/></g>
+    <path stroke-width="10" d="M166 62 C166 90 162 112 156 134 C152 148 140 146 142 136 C144 126 156 122 166 118"/>
+    <circle cx="102" cy="64" r="7" fill="currentColor" stroke="none"/>
+    <path stroke-width="10" d="M102 82 V104 C102 112 106 116 114 116"/>
+    <path stroke-width="10" d="M72 178 V156 M72 164 C76 152 92 150 96 162 V178 M96 164 C100 152 116 150 120 162 V178"/>
+  </g></symbol>
+  <!-- the face for 16-32 px: no brows, the g reduced to eye and tail, thicker strokes -->
+  <symbol id="face-s" viewBox="0 0 200 200"><g fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round">
+    <path style="stroke:var(--pen)" stroke-width="20" d="M22 56 C34 80 46 88 58 88 C72 88 82 80 92 56"/>
+    <circle cx="148" cy="66" r="20" stroke-width="16"/><circle cx="155" cy="60" r="10" fill="currentColor" stroke="none"/>
+    <path stroke-width="16" d="M166 64 C166 96 162 118 156 138"/>
+    <path stroke-width="16" d="M102 70 V112"/>
+    <path stroke-width="16" d="M68 180 V156 M68 166 C74 150 90 150 96 164 V180 M96 166 C102 150 118 150 124 164 V180"/>
+  </g></symbol>
   <symbol id="v" viewBox="0 0 60 72"><path pathLength="100" d="M6 40 C11 45 16 52 22 64 C30 44 42 22 56 7"/></symbol>
 </svg>
 
@@ -161,19 +191,58 @@ width:.165em;height:.165em;border-radius:50%;background:currentColor;transform-o
   <section aria-labelledby="h-name">
     <div class="margin">vmig<small>Identity</small></div>
     <div class="body hero">
-      <h1 id="h-name"><span class="wm big blink" aria-hidden="true"><svg class="v draw" viewBox="0 0 60 72"><path pathLength="100" d="M6 40 C11 45 16 52 22 64 C30 44 42 22 56 7"/></svg>m<span class="i">ı<span class="dot"></span></span>g</span><span class="sr">vmig</span></h1>
+      <div class="lockrow"><svg class="face big" viewBox="0 0 200 200" role="img" aria-label="A winking face made of the letters v, m, i, g"><g fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round">
+    <path class="brow" stroke-width="7" d="M22 34 C26 24 31 24 35 34 C39 24 44 24 48 34 C52 24 57 24 61 34 C65 24 70 24 74 34 C78 24 83 24 87 34"/>
+    <path class="brow" stroke-width="7" d="M115 34 C119 24 124 24 128 34 C132 24 137 24 141 34 C145 24 150 24 154 34 C158 24 163 24 167 34 C171 24 176 24 180 34"/>
+    <path class="lid" style="stroke:var(--pen)" stroke-width="12" d="M24 58 C34 78 44 86 56 86 C70 86 80 78 88 58"/>
+    <g class="eye"><circle cx="148" cy="66" r="18" stroke-width="10"/><circle class="pupil" cx="155" cy="60" r="10" fill="currentColor" stroke="none"/></g>
+    <path stroke-width="10" d="M166 62 C166 90 162 112 156 134 C152 148 140 146 142 136 C144 126 156 122 166 118"/>
+    <circle cx="102" cy="64" r="7" fill="currentColor" stroke="none"/>
+    <path stroke-width="10" d="M102 82 V104 C102 112 106 116 114 116"/>
+    <path stroke-width="10" d="M72 178 V156 M72 164 C76 152 92 150 96 162 V178 M96 164 C100 152 116 150 120 162 V178"/>
+  </g></svg>
+      <h1 id="h-name"><span class="wm big blink" aria-hidden="true"><svg class="v draw" viewBox="0 0 60 72"><path pathLength="100" d="M6 40 C11 45 16 52 22 64 C30 44 42 22 56 7"/></svg>m<span class="i">ı<span class="dot"></span></span>g</span><span class="sr">vmig</span></h1></div>
       <p class="tagline">Five minutes of no-calculator maths, every day. Each answer marked in an instant.</p>
       <div class="story">
         <div><h3>The word</h3><p><span class="ru">вмиг</span> is Russian for "in an instant". It comes from <span class="ru">миг</span>, the moment of a blink.</p></div>
         <div><h3>The v</h3><p>is a <span class="pen">red-pen tick</span>: the first thing in the name is the right answer.</p></div>
-        <div><h3>The dot</h3><p>on the <i>i</i> blinks once when the page opens. That is the instant.</p></div>
+        <div><h3>The face</h3><p>The same four letters make a face that winks: <span class="pen">v</span> the closed eye, <i>g</i> the open one, <i>i</i> the nose, <i>m</i> the mouth. A wink is a blink: the instant.</p></div>
         <div><h3>Say it</h3><p>As one syllable, rhyming with <i>big</i>. In Russian it's closer to "vmeek".</p></div>
       </div>
     </div>
   </section>
 
+  <section aria-labelledby="h-face">
+    <div class="margin">Face<small>The mark</small></div>
+    <div class="body">
+      <h2 id="h-face">Four letters, one wink</h2>
+      <div class="anatomy">
+        <svg viewBox="-10 -6 290 200" role="img" aria-label="The face with each part labelled">
+          <svg x="0" y="0" width="200" height="200" viewBox="0 0 200 200" class="face"><use href="#face"/></svg>
+          <g stroke="var(--line)" stroke-width="1"><path d="M182 30H214M168 66H214M120 112H214M126 170H214M90 74 L60 110"/></g>
+          <g font-family="Figtree, sans-serif" font-size="11" fill="var(--graphite)">
+            <text x="218" y="34">brows</text><text x="218" y="70">g · open eye</text><text x="218" y="116">i · nose</text><text x="218" y="174">m · mouth</text>
+            <text x="-8" y="124" fill="var(--pen)">v · closed eye</text></g>
+        </svg>
+        <ul class="rules">
+          <li><b>The wink</b><span>The <span class="pen">v</span> is the only red: a closed eye, drawn as a soft curve, the same pen as every tick.</span></li>
+          <li><b>The open eye</b><span>The bowl of the <i>g</i>, its pupil up and to the right; the tail curls into a small loop.</span></li>
+          <li><b>Nose and mouth</b><span>The <i>i</i> keeps its dot and a little hook; the <i>m</i> sits low and slightly left, like a half smile.</span></li>
+          <li><b>Brows</b><span>Rows of little humps, the <i>m</i> again, thinner. Left out below 48 px.</span></li>
+          <li><b>One pen</b><span>Round ends everywhere, one stroke weight per size, never filled except the dot and the pupil.</span></li>
+        </ul>
+      </div>
+      <div class="sizes" aria-label="The face at different sizes">
+        <figure><svg class="face" width="96" height="96" viewBox="0 0 200 200" aria-hidden="true"><use href="#face"/></svg><figcaption>96 px</figcaption></figure>
+        <figure><svg class="face" width="48" height="48" viewBox="0 0 200 200" aria-hidden="true"><use href="#face"/></svg><figcaption>48 px</figcaption></figure>
+        <figure><svg class="face" width="32" height="32" viewBox="0 0 200 200" aria-hidden="true"><use href="#face-s"/></svg><figcaption>32 px, small cut</figcaption></figure>
+        <figure><svg class="face" width="16" height="16" viewBox="0 0 200 200" aria-hidden="true"><use href="#face-s"/></svg><figcaption>16 px, small cut</figcaption></figure>
+      </div>
+    </div>
+  </section>
+
   <section aria-labelledby="h-mark">
-    <div class="margin">Mark<small>The tick-v</small></div>
+    <div class="margin">Wordmark<small>The tick-v</small></div>
     <div class="body">
       <h2 id="h-mark">A tick that is also a letter</h2>
       <div class="construct">
@@ -254,12 +323,12 @@ width:.165em;height:.165em;border-radius:50%;background:currentColor;transform-o
   <section aria-labelledby="h-icons">
     <div class="margin">Icons<small>Home screen and tab</small></div>
     <div class="body">
-      <h2 id="h-icons">The v on its own</h2>
+      <h2 id="h-icons">The face on a tile</h2>
       <div class="icons">
-        <figure><div class="tile day"><svg viewBox="-8 -10 76 92" class="mark" aria-hidden="true"><path d="M6 40 C11 45 16 52 22 64 C30 44 42 22 56 7" stroke-width="13"/></svg></div><figcaption>Home screen</figcaption></figure>
-        <figure><div class="tile night"><svg viewBox="-8 -10 76 92" class="mark" aria-hidden="true"><path d="M6 40 C11 45 16 52 22 64 C30 44 42 22 56 7" stroke-width="13"/></svg></div><figcaption>Home screen, dark</figcaption></figure>
-        <figure><div class="tile day"><svg viewBox="-8 -10 92 92" class="mark" aria-hidden="true"><path d="M6 40 C11 45 16 52 22 64 C30 44 42 22 56 7" stroke-width="13"/><circle class="ink" cx="72" cy="58" r="7"/></svg></div><figcaption>Alternative: the v<br>and the blink dot</figcaption></figure>
-        <figure><div class="tab"><svg viewBox="-8 -10 76 92" class="mark" aria-hidden="true"><path d="M6 40 C11 45 16 52 22 64 C30 44 42 22 56 7" stroke-width="15"/></svg>vmig</div><figcaption>Browser tab, 16 px</figcaption></figure>
+        <figure><div class="tile day face-tile"><svg viewBox="0 0 200 200" class="face" aria-hidden="true"><use href="#face"/></svg></div><figcaption>Home screen</figcaption></figure>
+        <figure><div class="tile night face-tile"><svg viewBox="0 0 200 200" class="face" aria-hidden="true"><use href="#face"/></svg></div><figcaption>Home screen, dark</figcaption></figure>
+        <figure><div class="tile day"><svg viewBox="-8 -10 76 92" class="mark" aria-hidden="true"><path d="M6 40 C11 45 16 52 22 64 C30 44 42 22 56 7" stroke-width="13"/></svg></div><figcaption>Alternative: the tick-v<br>on its own</figcaption></figure>
+        <figure><div class="tab"><svg viewBox="0 0 200 200" class="face tabface" aria-hidden="true"><use href="#face-s"/></svg>vmig</div><figcaption>Browser tab, 16 px</figcaption></figure>
       </div>
     </div>
   </section>
@@ -270,7 +339,7 @@ width:.165em;height:.165em;border-radius:50%;background:currentColor;transform-o
       <h2 id="h-use">On the page</h2>
       <div class="mock" role="img" aria-label="The drill page with the vmig identity: header, timer, a question and a marked wrong answer">
         <div class="mhead">
-          <span class="wm"><svg class="v" viewBox="0 0 60 72"><use href="#v"/></svg>m<span class="i">ı<span class="dot"></span></span>g</span>
+          <span style="display:flex;align-items:center;gap:12px"><svg class="face" width="44" height="44" viewBox="0 0 200 200" aria-hidden="true"><use href="#face"/></svg><span class="wm"><svg class="v" viewBox="0 0 60 72"><use href="#v"/></svg>m<span class="i">ı<span class="dot"></span></span>g</span></span>
           <div class="streak"><div class="days"><i class="on"></i><i class="on"></i><i></i><i class="on"></i><i class="on"></i><i class="on"></i><i class="on"></i><i class="on"></i><i></i><i class="on"></i><i class="on"></i><i class="on"></i><i class="on"></i><i class="today"></i></div>6 days</div>
         </div>
         <div class="mbar"><span>4:57</span><span>1 coming back</span></div>
@@ -292,7 +361,7 @@ width:.165em;height:.165em;border-radius:50%;background:currentColor;transform-o
         <ul class="yes" aria-label="Write like this"><li>correct · 3.1 s</li><li>Not quite. It comes back in a few questions.</li><li>6 days</li><li>Surds → level 2</li></ul>
         <ul class="no" aria-label="Not like this"><li>Lightning fast! ⚡</li><li>Blink and you'll miss it!</li><li>Amazing job, you're on fire!</li><li>Oops! Let's try that again</li></ul>
       </div>
-      <p class="note">The name already says "instant", so the copy never has to. Two movements only: the v drawing itself and the dot blinking once. Nothing found using the exact name Vmig (web search, 29 Nov 2026); trademark registries and the vmig.com and vmig.app domains are still to check. "MiG" is also the Russian fighter jet and a kind of welding, so some people will hear those.</p>
+      <p class="note">The name already says "instant", so the copy never has to. Two movements only: the v drawing itself and the face winking once. Nothing found using the exact name Vmig (web search, 29 Nov 2026); trademark registries and the vmig.com and vmig.app domains are still to check. "MiG" is also the Russian fighter jet and a kind of welding, so some people will hear those.</p>
     </div>
   </section>
 
