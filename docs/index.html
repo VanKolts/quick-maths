@@ -148,6 +148,10 @@ kbd{font-family:var(--font-text);font-size:.8em;border:1px solid var(--line);bor
 .tag.retry{color:var(--mark)}
 .verdict{font-size:var(--fs-m);min-height:1.5em;text-wrap:balance;font-style:italic}
 .verdict.ok,.verdict.bad{color:var(--mark)}
+/* after a miss: which quick check would have caught it (the examiner's note in the margin) */
+.verdict .chk{color:var(--muted)}
+.verdict .chkd{display:block;margin-top:4px;color:var(--muted);font-style:normal;font-size:var(--fs-s)}
+.rvpage .yours dd.chkdd{font-size:var(--fs-m);color:var(--muted)}
 .verdict svg.pen,.rv svg.pen{mix-blend-mode:var(--pen-blend);width:1.35em;height:1.15em;vertical-align:-.22em;margin-right:.3em;fill:none;stroke:currentColor;
   stroke-width:5;stroke-linecap:round;stroke-linejoin:round}
 .verdict svg.pen path{stroke-dasharray:100;stroke-dashoffset:100;animation:draw .32s ease-out forwards}
@@ -1622,6 +1626,55 @@ function make(cat,lv,avoid){const L=Math.min(3,Math.max(1,lv)),bank=GEN[cat].L[L
   if(bank.length>1&&idx===avoid)idx=(idx+1+R(bank.length-1))%bank.length;
   const o=bank[idx]();
   return{cat,lv,idx,q:o.q,hint:o.hint||"",a:o.a,e:o.e,mode:o.mode,form:o.form,w:o.w,s:o.s,tip:TIPMAP[cat][L-1][idx]};}
+
+/* ---------- slip checks ----------
+   For a wrong whole-number answer g to a question q with answer a: the quickest check that would have caught it.
+   {k, nudge, detail}: nudge says which check to use when the question comes back and gives nothing away; detail
+   has the numbers and is shown only once the answer is. null when no quick check exposes the slip.
+     steps        "The 31st term of −7, −12, …" answered with the 30th or 32nd term
+     sign         the answer has the other sign
+     multiply     N ÷ b: multiply back
+     last digit   pure whole-number arithmetic (×, +, −, powers, !): the last digits alone fix the answer's last digit
+     size         pure arithmetic, a division, or mental arithmetic, answer 20 or more, off by 15% or more
+     digit sums   pure arithmetic: casting out nines */
+const digitRoot=(n)=>n===0?0:1+(n-1)%9;
+const sigFig2=(n)=>{const p=10**Math.max(0,String(Math.abs(n)).length-2);return Math.round(n/p)*p;};
+const numStr=(n)=>String(n).replace("-","−");
+function slipCheck(q,a,g,cat){
+  if(!Number.isInteger(a)||!Number.isInteger(g)||a===g)return null;
+  const text=q.replace(/<[^>]+>/g," ").replace(/−\s*(?=\d)/g,"-").replace(/\s+,/g,",").replace(/\s+/g," ").trim();
+  const ops=[...q.matchAll(/<mo[^>]*>([^<]*)<\/mo>/g)].map((m)=>m[1]);
+  const mns=[...q.matchAll(/<mn>([^<]*)<\/mn>/g)].map((m)=>m[1].replace(/ /g,""));
+  const onlyMaths=/^<math[^>]*>.*<\/math>$/s.test(q.trim())&&!/<mi|<mfrac|class="rad"|<mtext|<msub|<mover|<munder/.test(q)
+    &&mns.every((s)=>/^\d+$/.test(s));
+  const pure=onlyMaths&&ops.every((o)=>/^[×+−!()]$/.test(o));
+  const div=onlyMaths&&ops.filter((o)=>o==="÷").length===1&&ops.every((o)=>o==="÷")&&mns.length===2;
+  const C=(k,nudge,detail)=>({k,nudge,detail});
+  const ap=text.match(/The (\d+)(?:st|nd|rd|th) term of (-?\d+), (-?\d+), (-?\d+)/);
+  if(ap){const n=+ap[1],u1=+ap[2],d=ap[3]-ap[2];
+    if(ap[4]-ap[3]===d)for(const m of[n,n-2])if(g===u1+m*d)
+      return C("steps","Count the steps: how many from the first term?",
+        `Count the steps: the ${ORD(n)} term is ${n-1} steps after the first, not ${m}.`);}
+  if(a!==0&&g!==0&&Math.sign(a)!==Math.sign(g))
+    return C("sign","Check the sign: count the minus signs before you start.",
+      `Sign: the answer is ${a<0?"negative":"positive"}; you wrote ${numStr(g)}.`);
+  const big=Math.abs(a)>=20&&Math.abs(g-a)>=0.15*Math.abs(a);
+  const size=()=>C("size","Check the size: round the numbers and estimate first.",
+    `Size: a rough estimate gives about ${numStr(sigFig2(a))}, so ${numStr(g)} is too ${Math.abs(g)>Math.abs(a)?"big":"small"}.`);
+  if(div){const [N,b]=mns.map(Number);
+    if(big)return size();
+    return C("multiply","Multiply back: your answer times the divisor should give the number you started with.",
+      `Multiply back: ${numStr(g)} × ${b} = ${numStr(g*b)}, not ${N}.`);}
+  if(pure&&a>0&&g>0){
+    if(a%10!==g%10)return C("last digit","Check the last digit: work it out with just the last digits.",
+      `Last digit: working with just the last digits, the answer has to end in ${a%10}; ${g} ends in ${g%10}.`);
+    if(big)return size();
+    if(digitRoot(a)!==digitRoot(g))return C("digit sums","Check the digit sums (casting out nines).",
+      `Digit sums: the question's digit sums give ${digitRoot(a)}, but ${g} gives ${digitRoot(g)}.`);
+    return null;}
+  if(cat==="mental"&&big)return size();
+  return null;
+}
 /*GEN-END*/
 
 /* ---------- quotes: one picked at random per visit. "(attributed)" marks the ones known only by report ---------- */
@@ -1809,7 +1862,8 @@ function submit(){
   const j=judge($("ans").value);
   if(j.retype!==undefined){if(j.retype)say(j.retype,"");return;}
   const ok=j.ok, ms=performance.now()-shownAt;
-  if(cur.log){if(cur.log.ms==null)cur.log.ms=Math.round(ms);cur.log.tries.push($("ans").value);cur.log.res=ok?(cur.hinted?"hint":"right"):"wrong";}
+  if(cur.log){if(cur.log.ms==null)cur.log.ms=Math.round(ms);cur.log.tries.push($("ans").value);cur.log.res=ok?(cur.hinted?"hint":"right"):"wrong";
+    if(!ok&&!cur.log.chk&&!isExpr(cur))cur.log.chk=slipCheck(cur.q,cur.a,parseInt($("ans").value.trim().replace(/^[−–]/,"-"),10),cur.cat);}
   if(run.phase==="review"){reviewAnswer(ok);return;}
   const clean=ok&&!cur.hinted;
   if(cur.tries===0){record(cur,clean,ms);run.n++;if(clean)run.right++;}
@@ -1819,15 +1873,20 @@ function submit(){
     updateBar();renderStats();nextQ();return;}
   if(cur.tries===1){
     run.later.push({q:{...cur,why:"wrong",back:true},due:run.n+ri(3,5)});
-    say(run.overtime?"Not quite — it comes back in the review":"Not quite — it comes back in a few questions","bad");flash("bad");
+    sayMiss(run.overtime?"Not quite — it comes back in the review":"Not quite — it comes back in a few questions");flash("bad");
     updateBar();renderStats();nextQ();return;}
   run.shelf.push(cur);
-  say("Wrong again — set aside, it comes back at the end","bad");flash("bad");
+  sayMiss("Wrong again — set aside, it comes back at the end");flash("bad");
   updateBar();renderStats();nextQ();
 }
 
+/* a miss: the verdict, then which check would have caught it — named only, since the question comes back */
+const escH=(s)=>s.replace(/[&<>]/g,(c)=>({"&":"&amp;","<":"&lt;",">":"&gt;"})[c]);
+function sayMiss(text){const c=cur&&cur.log&&cur.log.chk;
+  if(c)say("","bad",`${escH(text)}<span class="chk"> · ${escH(c.nudge)}</span>`);else say(text,"bad");}
 function reveal(){cur.revealed=true;setSecond(false);showSol(true);if(cur.log)cur.log.res="shown";
-  say("","bad",`The answer is ${answerML(cur)} — press Enter to continue`);$("ans").value="";updatePreview();$("ans").focus();}
+  const c=cur.log&&cur.log.chk;
+  say("","bad",`The answer is ${answerML(cur)} — press Enter to continue${c?`<span class="chkd">${escH(c.detail)}</span>`:""}`);$("ans").value="";updatePreview();$("ans").focus();}
 
 function skip(){
   if(!run||!cur||run.closing)return;
@@ -1909,7 +1968,7 @@ function push(){cur.pushed=true;
   const wk=$("worked");
   if(wk.hidden&&cur.w){wk.innerHTML=`<span class="label">A push</span>${cur.w}`;wk.hidden=false;fixRadicals(wk);}
   else showSol(false);   // the worked start is already showing: most of the full solution instead
-  say("Not yet — here is a push. Try again.","bad");$("ans").value="";updatePreview();$("ans").focus();}
+  sayMiss("Not yet — here is a push. Try again.");$("ans").value="";updatePreview();$("ans").focus();}
 function showSol(full){if(!cur.s)return;const el=$("sol");
   el.innerHTML=`<span class="label">${full?"Full solution":"Most of the way"}</span>${cur.s}`;
   if(!full){const ls=el.querySelectorAll(".sl");if(ls.length>1)ls[ls.length-1].remove();}
@@ -1968,7 +2027,7 @@ function rvShow(i){
   pg.innerHTML=`<span class="rvn">${rvAt+1}</span>
     <p class="meta">${e.name} · level ${e.lv}${note?` · ${note}`:""}${rvMark(e.res)}</p>
     <div class="rq${long?" long":""}">${e.q}</div>
-    <dl class="yours"><dt>You wrote</dt><dd>${typed}</dd><dt>Answer</dt><dd>${e.ans}</dd></dl>
+    <dl class="yours"><dt>You wrote</dt><dd>${typed}</dd><dt>Answer</dt><dd>${e.ans}</dd>${e.chk?`<dt>Check</dt><dd class="chkdd">${escH(e.chk.detail)}</dd>`:""}</dl>
     ${e.s?`<div class="tipbox sol full"><span class="label">Full working</span>${e.s}</div>`:""}
     <div class="rvnav"><button id="rvPrev"${rvAt?"":" disabled"}>← Previous</button><button id="rvNext"${rvAt<lastLog.length-1?"":" disabled"}>Next →</button></div>`;
   $("rvPrev").onclick=()=>rvShow(rvAt-1);$("rvNext").onclick=()=>rvShow(rvAt+1);
@@ -2018,6 +2077,7 @@ function exportText(){
     L.push(`   Question: ${plainOf(x.q)}`);
     L.push(`   You wrote: ${x.tries.length?x.tries.map((t)=>String(t).trim()).join(", then "):x.res==="skipped"?"(skipped)":"(nothing)"}`);
     L.push(`   Answer: ${plainOf(x.ans)}`);
+    if(x.chk)L.push(`   Check: ${x.chk.detail}`);
     if(x.s&&x.res!=="right"){const w=workingOf(x.s);if(w.length){L.push("   Working:");w.forEach((l)=>L.push(`     ${l}`));}}
     L.push("");});
   L.push("Levels after this session (all sessions so far)","operation | level | answered | right first time | median time when right");
