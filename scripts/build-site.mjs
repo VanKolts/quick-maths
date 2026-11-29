@@ -9,7 +9,7 @@ import { fileURLToPath } from 'node:url';
 const ROOT = join(dirname(fileURLToPath(import.meta.url)), '..');
 const body = await readFile(join(ROOT, 'drill.html'), 'utf8');
 const page = '<!doctype html>\n<html lang="en-GB">\n<head>\n<meta charset="utf-8">\n'
-  + '<meta name="viewport" content="width=device-width,initial-scale=1">\n'
+  + '<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,viewport-fit=cover">\n'
   + '<meta name="description" content="Quick Maths: a daily five-minute no-calculator drill for TMUA, A-level, Further Maths and STEP.">\n'
   // icons made by scripts/make-icons.mjs. Browsers that take SVG use icon.svg; Safari (tabs, bookmarks, pinned tabs) the PNGs
   + '<link rel="icon" href="icon.svg" type="image/svg+xml">\n'

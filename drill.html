@@ -1,5 +1,5 @@
 <meta charset="utf-8">
-<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,viewport-fit=cover">
 <title>Quick Maths</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -14,6 +14,7 @@
   --ink:#1C1B18; --muted:#524E47; --faint:#5F5A51; --line:#D3CAB7;
   --accent:#1C1B18; --accent-soft:#ECE6D7; --on-accent:#FCFAF4;
   --start-bg:#F2ECDD;   /* fill of the Start button */
+  --flash:#D9A23A; --on-flash:#1C1B18;   /* Enter on the phone keyboard */
   --ok:#1F6B45; --bad:#B3261E; --bad-soft:#F6E3DC; --mark:#B02218;
   --pen-blend:multiply;   /* red pen marks sink into the paper like ink */
   --grid:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='24' height='24'%3E%3Cpath d='M0 .5H24M.5 0V24' fill='none' stroke='rgba(70,58,36,.085)'/%3E%3C/svg%3E");   /* the faint squares: one 24 px tile, no gradient */
@@ -29,13 +30,13 @@
 @media (prefers-color-scheme:dark){:root:not([data-theme="light"]){
   --bg:#171613; --surface:#22201C; --sunk:#1B1A17;   /* the same paper at night */
   --ink:#ECE7DC; --muted:#BDB5A6; --faint:#A39B8C; --line:#3A362F;
-  --accent:#ECE7DC; --accent-soft:#2E2B25; --on-accent:#171613; --start-bg:#2A2722;
+  --accent:#ECE7DC; --accent-soft:#2E2B25; --on-accent:#171613; --start-bg:#2A2722; --flash:#E2B457;
   --ok:#7CC49A; --bad:#EE8B7E; --bad-soft:#3A2622; --mark:#EE8B7E; --grid:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='24' height='24'%3E%3Cpath d='M0 .5H24M.5 0V24' fill='none' stroke='rgba(236,231,220,.06)'/%3E%3C/svg%3E"); --pen-blend:screen; color-scheme:dark;
 }}
 :root[data-theme="dark"]{
   --bg:#171613; --surface:#22201C; --sunk:#1B1A17;   /* the same paper at night */
   --ink:#ECE7DC; --muted:#BDB5A6; --faint:#A39B8C; --line:#3A362F;
-  --accent:#ECE7DC; --accent-soft:#2E2B25; --on-accent:#171613; --start-bg:#2A2722;
+  --accent:#ECE7DC; --accent-soft:#2E2B25; --on-accent:#171613; --start-bg:#2A2722; --flash:#E2B457;
   --ok:#7CC49A; --bad:#EE8B7E; --bad-soft:#3A2622; --mark:#EE8B7E; --grid:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='24' height='24'%3E%3Cpath d='M0 .5H24M.5 0V24' fill='none' stroke='rgba(236,231,220,.06)'/%3E%3C/svg%3E"); --pen-blend:screen; color-scheme:dark;
 }
 *{box-sizing:border-box}
@@ -186,6 +187,43 @@ body.running .ansbox::before{content:"Answer";display:block;text-align:left;marg
 body.running .ansbox.expr input{top:auto;height:calc(100% - 1.4rem)}
 @media (max-width:560px){body.running .stage{padding:48px 16px 32px 48px}.stage[data-qn]::before{left:16px}
   body.running .stage::after{right:16px;top:16px}}
+
+/* ---- phones, during a session: the card is the whole screen and nothing scrolls or zooms. Clock at the top,
+   the question under it, then the answer, Hint/Skip/Stop and the on-screen keyboard. Only the question area
+   scrolls, and only if a long worked solution needs it. ---- */
+body.touch.running{position:fixed;inset:0;overflow:hidden;overscroll-behavior:none;touch-action:none;padding:0;
+  -webkit-user-select:none;user-select:none;-webkit-touch-callout:none}
+body.touch.running .wrap{max-width:none;height:100%}
+body.touch.running .card{height:100%;min-height:0;padding-top:env(safe-area-inset-top,0px)}
+body.touch.running .bar{flex:none}
+body.touch.running .stage{flex:1 1 0;min-height:0;overflow-y:auto;overscroll-behavior:contain;touch-action:pan-y;
+  padding:24px 16px 16px 48px;gap:12px}
+body.touch.running .stage[data-qn]::before{left:16px;top:24px}
+body.touch.running .stage::after{right:16px;top:24px}
+body.touch.running .qtext{font-size:var(--fs-d)}
+body.touch.running .qtext.long{font-size:var(--fs-xl)}
+body.touch.running .cardctl{--pad:8px;flex:none;padding:8px 16px}
+body.touch.running .cardctl .fade{display:none}
+body.touch.running #runctl button{padding:6px 14px}
+body.touch #keys,body.touch #sign,body.touch #outBox{display:none!important}   /* the keyboard has these keys */
+body.touch .ansbox.expr input{caret-color:transparent}
+/* the keyboard: same paper, ink and corners as the page; Enter in flash, delete in the red pen */
+.kb{flex:none;display:grid;gap:6px;padding:8px 8px calc(8px + env(safe-area-inset-bottom,0px));background:var(--surface);
+  border-top:1px solid var(--ink);touch-action:manipulation}
+.kb.num{grid-template-columns:repeat(4,minmax(0,1fr))}
+.kb.expr{grid-template-columns:repeat(6,minmax(0,1fr))}
+.kb button{height:52px;padding:0;border-radius:6px;border:1px solid var(--line);background:var(--sunk);color:var(--ink);
+  font-size:var(--fs-xl);font-weight:500;font-variant-numeric:tabular-nums lining-nums;line-height:1}
+.kb.expr button{height:48px;font-size:var(--fs-l)}
+.kb button.sym{font-size:var(--fs-l)}
+.kb button:active:not(:disabled){transform:translateY(1px);background:var(--accent-soft)}
+.kb .enter{background:var(--flash);border-color:var(--flash);color:var(--on-flash);font-size:var(--fs-m);font-weight:700}
+.kb .enter:active:not(:disabled){background:var(--flash);filter:brightness(.92)}
+.kb .del{background:var(--mark);border-color:var(--mark);color:var(--surface)}
+.kb .del:active:not(:disabled){background:var(--mark);filter:brightness(.92)}
+.kb.num .enter{grid-row:span 2;height:auto}
+.kb.expr .enter{grid-column:span 2}
+.kb sup{font-size:.6em;vertical-align:.7em;margin-left:1px}
 
 /* ---- controls ---- */
 button{font-family:var(--font-text);font-size:var(--fs-m);padding:8px 16px;
@@ -341,6 +379,7 @@ details.info h2{margin:16px 0 8px}
       <button id="exportBtn" hidden title="Save this session as a text file">Export</button>
       <span id="result" hidden><b id="resScore"></b><span id="resNote"></span></span>
     </div>
+    <div class="kb" id="kb" hidden role="group" aria-label="Keyboard"></div>
   </div>
 
   <dialog class="rv" id="rvDlg" aria-labelledby="rvTitle">
@@ -1694,7 +1733,7 @@ function show(q,tag,why){
   if(!wk.hidden){wk.innerHTML=`<span class="label">Worked start</span>${cur.w}`;fixRadicals(wk);}
   setSecond(!!why,why==="skipped"?"skipped earlier — here is a start":"you got this wrong earlier");
   const ex=isExpr(cur),a=$("ans");
-  $("ansbox").classList.toggle("expr",ex);$("ansrow").classList.toggle("exprmode",ex);a.inputMode=ex?"text":"numeric";
+  $("ansbox").classList.toggle("expr",ex);$("ansrow").classList.toggle("exprmode",ex);a.inputMode=TOUCH?"none":ex?"text":"numeric";if(TOUCH&&run)showKb(ex);
   $("keys").hidden=!ex;
   a.value="";a.disabled=false;a.focus();updatePreview();
   shownAt=performance.now();
@@ -1944,7 +1983,7 @@ function finish(){
   clearInterval(run.t);
   const done=run; run=null; cur=null;
   document.body.classList.remove("running");
-  $("runctl").hidden=true;$("ansrow").hidden=true;$("keys").hidden=true;$("tip").hidden=true;$("worked").hidden=true;$("sol").hidden=true;
+  $("runctl").hidden=true;$("ansrow").hidden=true;$("keys").hidden=true;$("kb").hidden=true;$("tip").hidden=true;$("worked").hidden=true;$("sol").hidden=true;
   delete $("q").parentElement.dataset.qn;
   $("ans").disabled=true;$("ans").value="";renderLength();$("cat").hidden=true;setSecond(false);
   $("q").classList.remove("long");$("q").textContent="";$("q").hidden=true;$("hint").hidden=true;
@@ -2268,20 +2307,23 @@ function structure(a,ch){   // ch has just been typed and sits at selectionStart
 /* Backspace never breaks a box. In an empty box it removes the box. At the start of a full root or power it
    takes the root or power away and keeps what was inside. At the start of a fraction's bottom it moves to the end
    of the top. Just after a box it steps inside it. */
-$("ans").addEventListener("beforeinput",(e)=>{
-  if(!cur||!isExpr(cur)||e.inputType!=="deleteContentBackward"||!e.cancelable)return;
-  const a=e.target,v=a.value,i=a.selectionStart;if(i!==a.selectionEnd)return;const prev=v[i-1]||"",next=v[i]||"";
-  const set=(text,c)=>{e.preventDefault();a.value=text;a.setSelectionRange(c,c);repair(a);snapCaret(a);updatePreview();};
+function exprBack(a){   // true if it handled the delete (the rules above); false: delete one character as usual
+  const v=a.value,i=a.selectionStart;if(i!==a.selectionEnd)return false;const prev=v[i-1]||"",next=v[i]||"";
+  const set=(text,c)=>{a.value=text;a.setSelectionRange(c,c);repair(a);snapCaret(a);updatePreview();return true;};
   if(prev==="("&&next===")"){let k=i-1;if(isOp(v[k-1]))k--;
     // no bottom left: the fraction goes. A top that was its own box and is one plain term loses the box too;
     // a root, a power or a bracket group stays as it was
     if(v[k]==="/"&&v[k-1]===")"){const o=openOf(v,k-1);
-      if(o>=0&&!isOp(v[o-1])&&/^[0-9.x]*$/.test(v.slice(o+1,k-1))){set(v.slice(0,o)+v.slice(o+1,k-1)+v.slice(i+1),k-2);return;}}
-    set(v.slice(0,k)+v.slice(i+1),k);return;}
-  if(prev==="("&&(v[i-2]==="√"||v[i-2]==="^")){const c=closeOf(v,i-1);if(c>0){set(v.slice(0,i-2)+v.slice(i,c)+v.slice(c+1),i-2);return;}}
-  if(prev==="("&&v[i-2]==="/"){let k=i-2;if(v[k-1]===")")k--;set(v,k);return;}
-  if(prev==="("){const c=closeOf(v,i-1);if(c>0&&!(v[c+1]==="/"&&v[c+2]==="(")){set(v.slice(0,i-1)+v.slice(i,c)+v.slice(c+1),i-1);return;}}
-  if(prev===")"||prev==="("){set(v,i-1);}
+      if(o>=0&&!isOp(v[o-1])&&/^[0-9.x]*$/.test(v.slice(o+1,k-1)))return set(v.slice(0,o)+v.slice(o+1,k-1)+v.slice(i+1),k-2);}
+    return set(v.slice(0,k)+v.slice(i+1),k);}
+  if(prev==="("&&(v[i-2]==="√"||v[i-2]==="^")){const c=closeOf(v,i-1);if(c>0)return set(v.slice(0,i-2)+v.slice(i,c)+v.slice(c+1),i-2);}
+  if(prev==="("&&v[i-2]==="/"){let k=i-2;if(v[k-1]===")")k--;return set(v,k);}
+  if(prev==="("){const c=closeOf(v,i-1);if(c>0&&!(v[c+1]==="/"&&v[c+2]==="("))return set(v.slice(0,i-1)+v.slice(i,c)+v.slice(c+1),i-1);}
+  if(prev===")"||prev==="(")return set(v,i-1);
+  return false;}
+$("ans").addEventListener("beforeinput",(e)=>{
+  if(!cur||!isExpr(cur)||e.inputType!=="deleteContentBackward"||!e.cancelable)return;
+  if(exprBack(e.target))e.preventDefault();
 });
 $("outBox").addEventListener("pointerdown",(e)=>e.preventDefault());   // keep the keyboard open
 $("outBox").onclick=()=>{const a=$("ans");a.focus();stepOut(a);};
@@ -2294,6 +2336,43 @@ $("ans").addEventListener("input",(e)=>{const a=e.target;
   updatePreview();});
 // the cursor moves without typing too (arrow keys, clicks, Home/End): redraw so it is shown where it is
 for(const ev of["keyup","click","focus","blur","select"])$("ans").addEventListener(ev,()=>{if(cur&&isExpr(cur))snapCaret($("ans"));updatePreview();});
+/* ---------- the on-screen keyboard (touch screens, during a session) ----------
+   Phones get this instead of their own keyboard, which would cover the question on a page that cannot scroll.
+   Number questions: digits, ±, ← →, delete and Enter. Typed-expression questions add x, brackets, fraction,
+   power, root and "out of this box". Every key goes through the same code as a real keyboard: characters through
+   structure() and repair(), delete through exprBack(), the arrows through moveCaret(). ?touch in the address
+   turns it on anywhere, for testing. */
+const TOUCH=matchMedia("(pointer:coarse)").matches||/[?&]touch\b/.test(location.search);
+if(TOUCH)document.body.classList.add("touch");
+const KB_NUM=["1","2","3","del","4","5","6","sign","7","8","9","enter","left","0","right"];
+const KB_EXPR=["7","8","9","x","/","del","4","5","6","(",")","^","1","2","3","+","-","r","0","left","right","out","enter"];
+const KB_LABEL={del:"⌫",sign:"±",enter:"Enter",left:"←",right:"→",out:"⇥","/":"a⁄b","^":"x<sup>n</sup>",r:"√","-":"−","(":"(",")":")"};
+const KB_NAME={del:"Delete",sign:"Negative or positive",enter:"Enter",left:"Left",right:"Right",out:"Out of this box",
+  "/":"Fraction","^":"Power",r:"Square root","-":"Minus","+":"Plus","(":"Open bracket",")":"Close bracket"};
+let kbFor=null;
+function showKb(ex){const kb=$("kb"),want=ex?"expr":"num";kb.hidden=false;if(kbFor===want)return;kbFor=want;
+  kb.className="kb "+want;
+  kb.innerHTML=(ex?KB_EXPR:KB_NUM).map((k)=>`<button type="button" data-k="${k}" class="${k==="enter"?"enter":k==="del"?"del":/^[0-9x]$/.test(k)?"":"sym"}"`+
+    ` aria-label="${KB_NAME[k]||k}">${KB_LABEL[k]||k}</button>`).join("");}
+$("kb").addEventListener("pointerdown",(e)=>{if(e.target.closest("button"))e.preventDefault();});   // the answer box keeps the focus
+$("kb").addEventListener("click",(e)=>{const b=e.target.closest("button");if(b)kbPress(b.dataset.k);});
+function kbPress(k){const a=$("ans");if(!run||!cur)return;
+  if(k==="enter"){submit();return;}
+  if(a.disabled)return;
+  const ex=isExpr(cur);
+  if(k==="sign"){$("sign").onclick();return;}
+  if(k==="left"||k==="right"){const d=k==="left"?-1:1;
+    if(ex)moveCaret(a,d);else{const i=Math.max(0,Math.min(a.value.length,a.selectionStart+d));a.setSelectionRange(i,i);}return;}
+  if(k==="out"){stepOut(a);return;}
+  if(k==="del"){if(!(ex&&exprBack(a))){const i=a.selectionStart,j=a.selectionEnd;
+      if(i!==j){a.value=a.value.slice(0,i)+a.value.slice(j);a.setSelectionRange(i,i);}
+      else if(i>0){a.value=a.value.slice(0,i-1)+a.value.slice(i);a.setSelectionRange(i-1,i-1);}
+      if(ex){repair(a);snapCaret(a);}updatePreview();}
+    return;}
+  const i=a.selectionStart,j=a.selectionEnd;   // a character, typed where the cursor is
+  a.value=a.value.slice(0,i)+k+a.value.slice(j);a.setSelectionRange(i+1,i+1);
+  if(ex){structure(a,k);repair(a);snapCaret(a);}
+  updatePreview();}
 document.addEventListener("keydown",e=>{
   if(!run&&(e.key==="Enter")&&document.activeElement!==$("ans")&&!["SELECT","BUTTON","SUMMARY","DIALOG"].includes(e.target.tagName)&&$("focusDlg").hidden&&!$("rvDlg").open){e.preventDefault();start();}
 });
