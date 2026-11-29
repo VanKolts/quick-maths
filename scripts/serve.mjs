@@ -23,7 +23,7 @@ createServer(async (req, res) => {
     res.end(bytes); return;
   }
   // /site/ = docs/ exactly as GitHub Pages serves it, icons included (run build-site.mjs first)
-  const site = path.match(/^\/site\/(index\.html|icon\.svg|apple-touch-icon\.png)?$/);
+  const site = path.match(/^\/site\/(index\.html|icon\.svg|icon-32\.png|icon-192\.png|apple-touch-icon\.png)?$/);
   if (site) {
     const name = site[1] || 'index.html';
     const type = { html: 'text/html; charset=utf-8', svg: 'image/svg+xml', png: 'image/png' }[name.split('.').pop()];
