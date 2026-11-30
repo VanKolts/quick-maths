@@ -722,6 +722,13 @@ const divCount=(n)=>[[`Prime factorise ${n}`,M(n,EQ,factML(n))],
   ["Each divisor takes every prime to a power from 0 up: add one to each power and multiply",
    Mfin(prodML(factList(n).map(([,e])=>par(e,PL,1))),EQ,ndiv(n))]];
 const factLine=(v)=>[`Prime factors of ${v}`,M(v,EQ,factML(v))];
+/* Euclid's algorithm for HCF(a, b): one line per division, a = q × b + r, until the remainder is 0.
+   The last non-zero remainder is the HCF; the caller adds the final line. */
+const euclidLines=(a,b)=>{let x=Math.max(a,b),y=Math.min(a,b);const L=[];let first=true;
+  while(y){const q=Math.floor(x/y),r=x%y;
+    L.push([first?`Euclid's algorithm: divide ${x} by ${y} and keep the remainder`:(r?`Divide ${x} by the remainder ${y}`:`Divide ${x} by ${y}: the remainder is 0, so stop`),M(x,EQ,q,TM,y,PL,r)]);
+    first=false;x=y;y=r;}
+  return L;};
 
 /* ---------- question generators : every answer is an integer ----------
    GEN[family].L[level-1] is a bank of zero-argument generators returning {q, hint?, a, w}. */
@@ -1030,7 +1037,8 @@ const GEN={
  number:{name:"Number theory",L:[[
   ()=>retry(()=>{const g=ri(2,15),x=ri(2,12),y=ri(2,12);if(x===y||gcd(x,y)!==1)return null;
        return{q:M(mi("HCF"),par(g*x,mo(","),g*y)),a:g,w:W(M(g*x,EQ,factML(g*x)),M(g*y,EQ,factML(g*y)),"Multiply the primes they share."),
-         s:SOL(factLine(g*x),factLine(g*y),["Take each prime they share, to the lower power",Mfin(mi("HCF"),EQ,factML(g),EQ,g)])};}),
+         s:SOL(factLine(g*x),factLine(g*y),["Take each prime they share, to the lower power",M(mi("HCF"),EQ,factML(g),EQ,g)],
+               euclidLines(g*x,g*y),["Or with Euclid: the last remainder before 0 is the HCF",Mfin(mi("HCF"),EQ,g)])};}),
   ()=>retry(()=>{const a=ri(4,30),b=ri(4,30);if(a===b||a%b===0||b%a===0)return null;const l=lcm(a,b);if(l>500)return null;
        return{q:M(mi("LCM"),par(a,mo(","),b)),a:l,w:W(M(a,EQ,factML(a)),M(b,EQ,factML(b)),"Take the highest power of every prime that appears."),
          s:SOL(factLine(a),factLine(b),["Take every prime that appears, to the higher power",Mfin(mi("LCM"),EQ,factML(l),EQ,l)])};}),
@@ -1067,8 +1075,10 @@ const GEN={
        return{q:`Remainder when ${M(a)} is divided by ${M(b)}`,a:a%b,w:W(M(a,EQ,b,TM,T,PL,a-b*T),`Now the remainder of ${M(a-b*T)} on dividing by ${M(b)}.`),
          s:SOL([`Take off ${T} lots of ${b}`,M(a,EQ,b,TM,T,PL,a-b*T)],[`Divide what is left, ${a-b*T}, by ${b}`,M(a-b*T,EQ,b,TM,Math.floor((a-b*T)/b),PL,a%b)],["What is left over is the remainder",Mfin(mi("r"),EQ,a%b)])};},
   ()=>retry(()=>{const g=ri(6,40),x=ri(3,25),y=ri(3,25);if(x===y||gcd(x,y)!==1||g*x>999||g*y>999||g*x<100||g*y<100)return null;
-       return{q:M(mi("HCF"),par(g*x,mo(","),g*y)),a:g,w:W(M(g*x,EQ,factML(g*x)),M(g*y,EQ,factML(g*y)),"Multiply the primes they share."),
-         s:SOL(factLine(g*x),factLine(g*y),["Take each prime they share, to the lower power",Mfin(mi("HCF"),EQ,factML(g),EQ,g)])};}),
+       const B=Math.max(g*x,g*y),S=Math.min(g*x,g*y);
+       return{q:M(mi("HCF"),par(g*x,mo(","),g*y)),a:g,w:W(`Euclid: divide the bigger by the smaller and keep the remainder:`,M(B,EQ,Math.floor(B/S),TM,S,PL,B%S),`Now divide ${S} by ${B%S}, and keep going until the remainder is 0. The last remainder before 0 is the HCF.`),
+         s:SOL(euclidLines(g*x,g*y),["The last remainder before 0 is the HCF",M(mi("HCF"),EQ,g)],
+               ["Check with prime factors",M(g*x,EQ,factML(g*x))],factLine(g*y),["They share",Mfin(mi("HCF"),EQ,factML(g),EQ,g)])};}),
  ],[
   ()=>retry(()=>{const ps=[2,3,5,7,11].filter(()=>R(3)!==0);if(ps.length<2)return null;const es=ps.map(()=>ri(1,5)),parts=[];
        if(es.reduce((s,e)=>s*(e+1),1)<8)return null;
