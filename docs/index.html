@@ -1037,9 +1037,19 @@ const GEN={
   ()=>{const n=ri(12,100);return{q:`Number of positive divisors of ${M(n)}`,a:ndiv(n),w:W(M(n,EQ,factML(n)),"Add one to each power and multiply."),
          s:SOL(divCount(n))};},
   ()=>retry(()=>{const p=pick([3,5,7,11,13,17,19,23,29,31]),q=pick(PRIMES.filter(v=>v>=p)),n=p*q;if(n>999)return null;
+       /* near a square: n = a² − b² = (a − b)(a + b) with b ≤ 4. A big smallest factor (17 and up) is only fair
+          when this route exists; trying every prime up to 29 doesn't fit a 5-minute warm-up (Ivan, 2026-11-30, on 899) */
+       const a0=Math.ceil(Math.sqrt(n)),b0=Math.round(Math.sqrt(a0*a0-n)),near=a0*a0-n===b0*b0&&b0<=4;
+       if(p>=17&&!near)return null;
        const ds=String(n).split("").reduce((s,d)=>s+ +d,0);
-       return{q:`Smallest prime factor of ${M(n)}`,a:p,w:W(`It is odd, so not 2. Digit sum ${M(ds)}: ${ds%3?"not":""} a multiple of 3.`,`Then try 5, 7, 11, 13 … — you only need primes up to about ${M(Math.floor(Math.sqrt(n)))}.`),
-         s:(()=>{const L=[];for(const t of PRIMES){if(t>=p)break;L.push([`${t} does not divide it: remainder ${n%t}`,M(n,EQ,t,TM,Math.floor(n/t),PL,n%t)]);}
+       return{q:`Smallest prime factor of ${M(n)}`,a:p,w:W(`It is odd, so not 2. Digit sum ${M(ds)}: ${ds%3?"not":""} a multiple of 3.`,`Is it a square, or just under one? Look at ${M(n,PL,1)}, ${M(n,PL,4)}, ${M(n,PL,9)}.`,
+           `If not, try 5, 7, 11, 13 … — you only need primes up to about ${M(Math.floor(Math.sqrt(n)))}.`),
+         s:near&&p>=11?(b0===0
+           ?SOL([`${tn(n)} is a square you should know`,M(n,EQ,pw(p,2),EQ,p,TM,p)],["So the smallest prime factor is",Mfin(mi("p"),EQ,p)])
+           :SOL([`Look for a square just above it: ${tn(n)} + ${tn(b0*b0)} = ${tn(a0*a0)}`,M(n,EQ,a0*a0,MI,b0*b0,EQ,pw(a0,2),MI,pw(b0,2))],
+                ["A difference of two squares factorises",M(n,EQ,par(a0,MI,b0),par(a0,PL,b0),EQ,p,TM,q)],
+                [`${tn(p)} and ${tn(q)} are both prime`,Mfin(mi("p"),EQ,p)])):
+         (()=>{const L=[];for(const t of PRIMES){if(t>=p)break;L.push([`${t} does not divide it: remainder ${n%t}`,M(n,EQ,t,TM,Math.floor(n/t),PL,n%t)]);}
   L.push([`${p} divides it exactly`,M(n,EQ,p,TM,n/p)]);L.push(["So the smallest prime factor is",Mfin(mi("p"),EQ,p)]);return SOL(L);})()};}),
  ],[
   ()=>retry(()=>{let n=1;for(const p of [2,3,5,7,11])n*=p**ri(0,p<=3?4:p===5?2:1);if(n<30||n>3000||ndiv(n)<6)return null;
